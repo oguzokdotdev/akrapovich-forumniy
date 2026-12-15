@@ -1,0 +1,14 @@
+{
+    "manifest_version": 3,
+    "name": "Акрапович #Форумный",
+    "version": "0.0.1",
+    "action": {
+        "default_popup": "popup/popup.html"
+    },
+    "permissions": [
+        "storage"
+    ],
+    "host_permissions": [
+        "https://forum.arizona-rp.com/*"
+    ]
+}

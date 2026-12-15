@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Акрапович #Форумный</title>
+  <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="../libs/beer.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <h1>Акрапович #Форумный</h1>
+    </div>
+
+    <hr>
+  </header>
+
+  <!-- Первоначальный экран -->
+  <main id="welcomeScreen" class="welcome">
+    <div class="top-group">
+      <div class="hello">Привет!</div>
+
+      <div class="capabilities">
+        <div class="ready-label">Акрапович уже готов:</div>
+
+        <div id="taskRotator" class="task-rotator primary-text">
+          Браться за новые дела
+        </div>
+      </div>
+    </div>
+
+    <div class="action">
+      <div class="setup-prompt">
+        Осталось настроить хелпер. Начнём?
+      </div>
+
+      <button id="startButton" class="start-button" type="button">
+        <span>Приступить</span>
+        <i>arrow_forward</i>
+      </button>
+    </div>
+  </main>
+
+  <!-- Основная часть после первоначальной настройки -->
+  <div id="appScreens" class="app-screens" hidden>
+
+    <!-- Главное меню -->
+    <main id="homeScreen" class="app-view home-screen active">
+      <h2 id="greeting" class="greeting">Привет!</h2>
+
+      <div class="action-list">
+        <button
+          class="action-card"
+          id="lawsuitsButton"
+          type="button"
+        >
+          <span class="action-icon">
+            <i class="material-icon">description</i>
+          </span>
+
+          <span class="action-content">
+            <span class="action-title">Судебные иски</span>
+            <span class="action-description">
+              Открыть иски Туксона
+            </span>
+          </span>
+
+          <i class="material-icon action-arrow">chevron_right</i>
+        </button>
+
+        <button
+          class="action-card"
+          id="myLawsuitsButton"
+          type="button"
+        >
+          <span class="action-icon">
+            <i class="material-icon">history</i>
+          </span>
+
+          <span class="action-content">
+            <span class="action-title">Мои иски</span>
+            <span class="action-description">
+              Управлять аудитом
+            </span>
+          </span>
+
+          <i class="material-icon action-arrow">chevron_right</i>
+        </button>
+
+        <button
+          class="action-card"
+          id="penaltiesButton"
+          type="button"
+        >
+          <span class="action-icon">
+            <i class="material-icon">gavel</i>
+          </span>
+
+          <span class="action-content">
+            <span class="action-title">Выдача наказаний</span>
+            <span class="action-description">
+              Проверить наказания
+            </span>
+          </span>
+
+          <i class="material-icon action-arrow">chevron_right</i>
+        </button>
+      </div>
+    </main>
+
+    <!-- Настройки -->
+    <main id="settingsScreen" class="app-view settings-screen" hidden>
+      <h2 class="greeting settings-title">Настройки</h2>
+
+      <form id="settingsForm" class="settings-form" novalidate>
+        <label class="settings-field">
+          <span class="settings-label">Имя</span>
+          <input
+            id="settingsUserName"
+            class="settings-input"
+            type="text"
+            autocomplete="off"
+            required
+          >
+        </label>
+
+        <label class="settings-field">
+          <span class="settings-label">Игровое имя</span>
+          <input
+            id="settingsUserNickName"
+            class="settings-input"
+            type="text"
+            placeholder="Padre Washington"
+            autocomplete="off"
+            required
+          >
+        </label>
+
+        <div class="settings-field">
+          <label class="settings-label" for="settingsUserTimeZone">
+            Часовой пояс
+          </label>
+
+          <div class="timezone-row">
+            <select
+              id="settingsUserTimeZone"
+              class="settings-input settings-select"
+              required
+            ></select>
+
+            <button
+              id="syncTimeZoneButton"
+              class="sync-button"
+              type="button"
+              aria-label="Синхронизировать с браузером"
+              title="Синхронизировать с браузером"
+            >
+              <i class="material-icon">sync</i>
+            </button>
+          </div>
+        </div>
+
+        <button class="settings-save-button" type="submit">
+          Сохранить
+        </button>
+
+        <p
+          id="settingsStatus"
+          class="settings-status"
+          aria-live="polite"
+        ></p>
+      </form>
+    </main>
+
+    <div class="bottom-actions">
+      <button
+        id="githubButton"
+        class="bottom-icon-button"
+        type="button"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+        </svg>
+      </button>
+
+      <button
+        id="settingsButton"
+        class="bottom-icon-button"
+        type="button"
+        aria-label="Открыть настройки"
+        title="Настройки"
+      >
+        <i class="material-icon">settings</i>
+      </button>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

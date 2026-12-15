@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Настройка — Акрапович #Форумный</title>
+
+  <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="setup.css">
+
+  <script type="module" src="../libs/beer.min.js"></script>
+</head>
+
+<body>
+  <main class="setup">
+
+    <!-- Экран 1: Вступление -->
+    <section id="introScreen" class="screen active">
+
+      <h1 id="introTitle">
+        Акрапович #Форумный ещё не настроен.
+      </h1>
+
+      <p id="introDescription" class="intro-description">
+        Первичная настройка займёт 5 минут:
+      </p>
+
+      <ol id="setupSteps" class="setup-steps">
+        <li class="setup-step">
+          <div class="step-number primary-container">1</div>
+
+          <div class="step-content">
+            <h2>Знакомство</h2>
+            <p>
+              Акрапович запомнит нужную информацию для удобной работы.
+            </p>
+          </div>
+        </li>
+
+        <li class="setup-step">
+          <div class="step-number primary-container">2</div>
+
+          <div class="step-content">
+            <h2>Проверка</h2>
+            <p>
+              Акрапович проверит, есть ли у вас права Судьи на форуме.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <button
+        id="introContinueButton"
+        type="button"
+        class="responsive"
+      >
+        Окей
+      </button>
+
+    </section>
+
+
+    <!-- Экран 2: Знакомство -->
+    <section id="nameScreen" class="screen" hidden>
+
+      <h1>Знакомство</h1>
+
+      <p>Пара формальностей для удобной работы.</p>
+
+      <form id="setupForm" novalidate>
+
+        <div class="field label border">
+          <input
+            type="text"
+            id="userName"
+            name="userName"
+            required
+          >
+          <label for="userName">Ваше имя</label>
+        </div>
+
+        <div class="field label border">
+          <input
+            type="text"
+            id="userNickName"
+            name="userNickName"
+            required
+          >
+          <label for="userNickName">Ваше игровое имя</label>
+        </div>
+
+        <div class="field label suffix border">
+          <select id="userTimeZone" name="userTimeZone">
+            <option value="">Определяем часовой пояс...</option>
+          </select>
+
+          <label for="userTimeZone">Часовой пояс</label>
+          <i>arrow_drop_down</i>
+        </div>
+
+        <button type="submit" class="responsive">
+          Продолжить
+        </button>
+
+      </form>
+
+      <p id="status" class="error-text" role="alert"></p>
+
+    </section>
+
+
+    <!-- Экран 3: Проверка -->
+    <section id="verificationScreen" class="screen" hidden>
+
+      <h1>Проверка</h1>
+
+      <p>
+        Акрапович убедится в том, что вы настоящий Судья.
+      </p>
+
+      <p class="verification-description">
+        Перед проверкой проверьте, что:
+      </p>
+
+      <ol class="verification-requirements">
+        <li>Вы авторизованы на форуме.</li>
+        <li>У вас имеется роль Судьи.</li>
+      </ol>
+
+      <button
+        id="verifyButton"
+        type="button"
+        class="responsive"
+      >
+        Проверить
+      </button>
+
+    </section>
+
+    <!-- Экран 4: Результат проверки -->
+    <section id="resultScreen" class="screen result-screen" hidden>
+      <div id="resultBadge" class="result-badge" aria-hidden="true">
+        <span id="resultIcon" class="material-icon">check</span>
+      </div>
+
+      <h1 id="resultTitle" class="result-title">Готово!</h1>
+
+      <p id="resultMessage" class="result-message">
+        Эту страницу можно закрыть.
+      </p>
+
+      <button
+        id="retryButton"
+        type="button"
+        class="responsive"
+        hidden
+      >
+        Попробовать снова
+      </button>
+    </section>
+
+  </main>
+
+  <script src="setup.js"></script>
+</body>
+</html>

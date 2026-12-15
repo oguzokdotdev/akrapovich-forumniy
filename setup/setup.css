@@ -1,0 +1,220 @@
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../libs/material-symbols-outlined.woff2') format('woff2');
+}
+
+/* Центрируем сам контейнер .setup по вертикали и горизонтали экрана */
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Внутри блока возвращаем стандартное выравнивание по левому краю */
+.setup {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.screen[hidden] {
+  display: none !important;
+}
+
+.setup h1 {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 20px;
+}
+
+.setup p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.intro-description {
+  margin-bottom: 32px;
+  opacity: 0.85;
+}
+
+/* Шаги 1 и 2 снова в строку: кружок слева, текст справа */
+.setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 36px;
+}
+
+.setup-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.step-number {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.step-content h2 {
+  font-size: 19px;
+  font-weight: 600;
+  margin: 4px 0 8px;
+}
+
+.step-content p {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.setup button {
+  width: 100%;
+  margin: 0;
+  height: 48px;
+  font-size: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+form .field {
+  margin: 0;
+}
+
+.timezone-question {
+  margin: -4px 0 4px;
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+#status {
+  margin-top: 20px;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+.verification-description {
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+
+.verification-requirements {
+  padding-left: 24px;
+  margin: 0 0 36px;
+}
+
+.verification-requirements li {
+  padding-left: 4px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.verification-status {
+  margin-top: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+button,
+.field,
+input,
+select {
+  box-sizing: border-box;
+}
+
+.screen {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 240ms ease,
+    transform 240ms ease;
+}
+
+.screen.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 500,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.result-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 0;
+}
+
+.result-badge {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 24px;
+}
+
+.result-badge.is-success {
+  background: rgba(76, 175, 80, 0.16);
+  color: #4caf50;
+}
+
+.result-badge.is-error {
+  background: rgba(244, 67, 54, 0.16);
+  color: #f44336;
+}
+
+.result-title {
+  margin: 0 0 12px;
+}
+
+.result-message {
+  margin: 0 0 32px;
+  opacity: 0.85;
+}
+
+#retryButton[hidden] {
+  display: none !important;
+}
