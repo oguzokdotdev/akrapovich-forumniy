@@ -10,5 +10,31 @@
     ],
     "host_permissions": [
         "https://forum.arizona-rp.com/*"
-    ]
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://forum.arizona-rp.com/*"
+            ],
+            "js": [
+                "helper/helper.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "libs/beer.min.css",
+                "libs/material-symbols-outlined.woff2",
+                "helper/helper.css"
+            ],
+            "matches": [
+                "https://forum.arizona-rp.com/*"
+            ]
+        }
+    ],
+    "background": {
+        "service_worker": "background.js"
+    }
 }
