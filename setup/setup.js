@@ -1,4 +1,3 @@
-
 const introScreen = document.getElementById('introScreen');
 const nameScreen = document.getElementById('nameScreen');
 const verificationScreen = document.getElementById('verificationScreen');
@@ -11,9 +10,23 @@ const introContinueButton = document.getElementById('introContinueButton');
 const setupForm = document.getElementById('setupForm');
 
 // Поля знакомства
+const nameField = document.getElementById('userNameField');
 const nameInput = document.getElementById('userName');
+const nameError = document.getElementById('userNameError');
+
+const nickNameField = document.getElementById('userNickNameField');
 const nickNameInput = document.getElementById('userNickName');
+const nickNameHelper = document.getElementById('userNickNameHelper');
+const nickNameError = document.getElementById('userNickNameError');
+
+const signatureField = document.getElementById('userSignatureField');
+const signatureInput = document.getElementById('userSignature');
+const signatureError = document.getElementById('userSignatureError');
+
+const timeZoneField = document.getElementById('userTimeZoneField');
 const timeZoneSelect = document.getElementById('userTimeZone');
+const timeZoneError = document.getElementById('userTimeZoneError');
+
 const status = document.getElementById('status');
 
 // Элементы проверки
@@ -41,6 +54,40 @@ verificationStatus.className = 'verification-status';
 verificationStatus.setAttribute('aria-live', 'polite');
 
 verifyButton.insertAdjacentElement('afterend', verificationStatus);
+
+
+// Управление состоянием ошибок полей (M3)
+function setFieldError(field, errorEl, message, helperEl = null) {
+  field.classList.add('invalid');
+  errorEl.textContent = message;
+  errorEl.hidden = false;
+  if (helperEl) {
+    helperEl.hidden = true;
+  }
+}
+
+function clearFieldError(field, errorEl, helperEl = null) {
+  field.classList.remove('invalid');
+  errorEl.textContent = '';
+  errorEl.hidden = true;
+  if (helperEl) {
+    helperEl.hidden = false;
+  }
+}
+
+function clearAllErrors() {
+  clearFieldError(nameField, nameError);
+  clearFieldError(nickNameField, nickNameError, nickNameHelper);
+  clearFieldError(signatureField, signatureError);
+  clearFieldError(timeZoneField, timeZoneError);
+  status.textContent = '';
+}
+
+// Сбрасываем ошибку при вводе в конкретное поле
+nameInput.addEventListener('input', () => clearFieldError(nameField, nameError));
+nickNameInput.addEventListener('input', () => clearFieldError(nickNameField, nickNameError, nickNameHelper));
+signatureInput.addEventListener('input', () => clearFieldError(signatureField, signatureError));
+timeZoneSelect.addEventListener('change', () => clearFieldError(timeZoneField, timeZoneError));
 
 
 // Плавное переключение экранов
@@ -125,6 +172,7 @@ chrome.storage.local.get(
   [
     'userName',
     'userNickName',
+    'userSignature',
     'userTimeZone',
     'setupCompleted'
   ],
@@ -148,6 +196,10 @@ chrome.storage.local.get(
       nickNameInput.value = result.userNickName;
     }
 
+    if (result.userSignature) {
+      signatureInput.value = result.userSignature;
+    }
+
     populateTimeZones(
       result.userTimeZone || detectTimeZone()
     );
@@ -157,6 +209,7 @@ chrome.storage.local.get(
       result.setupCompleted === true &&
       Boolean(result.userName) &&
       Boolean(result.userNickName) &&
+      Boolean(result.userSignature) &&
       Boolean(result.userTimeZone);
 
     if (isConfigured) {
@@ -183,30 +236,53 @@ introContinueButton.addEventListener('click', () => {
 // Обработка знакомства
 setupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  clearAllErrors();
 
   const userName = nameInput.value.trim();
   const userNickName = nickNameInput.value.trim();
+  const userSignature = signatureInput.value.trim();
   const userTimeZone = timeZoneSelect.value;
 
-  if (!userName || !userNickName || !userTimeZone) {
-    status.textContent = 'Пожалуйста, заполните все поля.';
-    return;
+  let firstInvalidInput = null;
+
+  if (!userName) {
+    setFieldError(nameField, nameError, 'Укажите ваше имя.');
+    firstInvalidInput = firstInvalidInput || nameInput;
   }
 
-  // Проверяем игровое имя
-  if (userNickName.includes('_')) {
-    status.textContent =
-      'Игровое имя должно быть в формате Nick Name, без нижнего подчёркивания.';
-
-    nickNameInput.focus();
-    return;
+  if (!userNickName) {
+    setFieldError(nickNameField, nickNameError, 'Укажите игровое имя.', nickNameHelper);
+    firstInvalidInput = firstInvalidInput || nickNameInput;
+  } else if (userNickName.includes('_')) {
+    setFieldError(
+      nickNameField,
+      nickNameError,
+      'Игровое имя должно быть в формате Nick Name, без нижнего подчёркивания.',
+      nickNameHelper
+    );
+    firstInvalidInput = firstInvalidInput || nickNameInput;
+  } else if (!/^\S+\s+\S+$/.test(userNickName)) {
+    setFieldError(
+      nickNameField,
+      nickNameError,
+      'Укажите имя и фамилию через пробел. Например: Padre Washington.',
+      nickNameHelper
+    );
+    firstInvalidInput = firstInvalidInput || nickNameInput;
   }
 
-  if (!/^\S+\s+\S+$/.test(userNickName)) {
-    status.textContent =
-      'Укажите имя и фамилию через пробел. Например: Padre Washington.';
+  if (!userSignature) {
+    setFieldError(signatureField, signatureError, 'Укажите подпись.');
+    firstInvalidInput = firstInvalidInput || signatureInput;
+  }
 
-    nickNameInput.focus();
+  if (!userTimeZone) {
+    setFieldError(timeZoneField, timeZoneError, 'Выберите часовой пояс.');
+    firstInvalidInput = firstInvalidInput || timeZoneSelect;
+  }
+
+  if (firstInvalidInput) {
+    firstInvalidInput.focus();
     return;
   }
 
@@ -214,13 +290,12 @@ setupForm.addEventListener('submit', async (event) => {
     await chrome.storage.local.set({
       userName,
       userNickName,
+      userSignature,
       userTimeZone,
 
       // До повторной проверки настройка считается незавершённой
       setupCompleted: false
     });
-
-    status.textContent = '';
 
     showScreen(verificationScreen);
 

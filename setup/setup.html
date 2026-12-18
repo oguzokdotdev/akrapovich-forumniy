@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -71,7 +70,7 @@
 
       <form id="setupForm" novalidate>
 
-        <div class="field label border">
+        <div id="userNameField" class="field label border">
           <input
             type="text"
             id="userName"
@@ -79,9 +78,10 @@
             required
           >
           <label for="userName">Ваше имя</label>
+          <span class="error" id="userNameError" hidden></span>
         </div>
 
-        <div class="field label border">
+        <div id="userNickNameField" class="field label border">
           <input
             type="text"
             id="userNickName"
@@ -89,15 +89,29 @@
             required
           >
           <label for="userNickName">Ваше игровое имя</label>
+          <!-- <span class="helper" id="userNickNameHelper">Формат: Nick Name (без подчёркивания)</span> -->
+          <span class="error" id="userNickNameError" hidden></span>
         </div>
 
-        <div class="field label suffix border">
+        <div id="userSignatureField" class="field label border">
+          <input
+            type="text"
+            id="userSignature"
+            name="userSignature"
+            required
+          >
+          <label for="userSignature">Подпись</label>
+          <span class="error" id="userSignatureError" hidden></span>
+        </div>
+
+        <div id="userTimeZoneField" class="field label suffix border">
           <select id="userTimeZone" name="userTimeZone">
             <option value="">Определяем часовой пояс...</option>
           </select>
 
           <label for="userTimeZone">Часовой пояс</label>
           <i>arrow_drop_down</i>
+          <span class="error" id="userTimeZoneError" hidden></span>
         </div>
 
         <button type="submit" class="responsive">
