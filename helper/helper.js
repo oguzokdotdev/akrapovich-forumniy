@@ -29,6 +29,154 @@
     'Штамповать ордера'
   ];
 
+  const lawsuitActions = [
+    { id: 'take', label: 'Взять в работу', icon: 'cases' },
+    { id: 'proceedings', label: 'Судопроизводство', icon: 'account_balance' },
+    { id: 'close', label: 'Вынести постановление', icon: 'gavel' }
+  ];
+
+  const proceedingsActions = [
+    { id: 'request_explanation', label: 'Запросить пояснения', icon: 'photo_camera' },
+    { id: 'schedule_hearing', label: 'Назначить судебное заседание', icon: 'groups' }
+  ];
+
+  const escapeAttr = (value) =>
+    String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+  const resolveTimeZone = (timeZone) => {
+    if (timeZone) {
+      try {
+        Intl.DateTimeFormat(undefined, { timeZone });
+        return timeZone;
+      } catch (e) {
+        // Если сохранённый пояс некорректен, откатываемся на системный
+      }
+    }
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    } catch (e) {
+      return 'UTC';
+    }
+  };
+
+  const getTodayFormattedDate = (timeZone) => {
+    const tz = resolveTimeZone(timeZone);
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz,
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).formatToParts(new Date());
+
+      const day = parts.find((p) => p.type === 'day')?.value || '01';
+      const month = parts.find((p) => p.type === 'month')?.value || '01';
+      const year = parts.find((p) => p.type === 'year')?.value || String(new Date().getFullYear());
+      return `${day}.${month}.${year}`;
+    } catch (e) {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      return `${day}.${month}.${now.getFullYear()}`;
+    }
+  };
+
+  const getDefaultResponseHours = (timeZone) => {
+    const tz = resolveTimeZone(timeZone);
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+
+      const rawHour = parseInt(parts.find((p) => p.type === 'hour')?.value || '12', 10);
+      const hour = rawHour === 24 ? 0 : rawHour;
+
+      // Ночной период по трудовому законодательству СНГ: 22:00 – 06:00 -> 24 часа
+      return hour >= 22 || hour < 6 ? '24' : '12';
+    } catch (e) {
+      const hour = new Date().getHours();
+      return hour >= 22 || hour < 6 ? '24' : '12';
+    }
+  };
+
+  const waitFor = async (conditionFn, timeoutMs = 2500, intervalMs = 50) => {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const result = conditionFn();
+      if (result) return result;
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+    return null;
+  };
+
+  const insertBBCodeIntoEditor = async (bbcode) => {
+    const findBbCodeBtn = () => document.querySelector('button.fr-command[data-cmd="xfBbCode"]');
+    const findTextarea = () =>
+      document.querySelector('form.js-quickReply textarea[name="message"]') ||
+      document.querySelector('textarea[name="message"]');
+
+    const bbCodeBtn = findBbCodeBtn();
+    const wasActive = bbCodeBtn ? bbCodeBtn.classList.contains('fr-active') : true;
+
+    // Если сейчас визуальный режим — переключаем в BB-код и ждём реального переключения
+    if (bbCodeBtn && !wasActive) {
+      bbCodeBtn.click();
+    }
+
+    const textarea = await waitFor(
+      () => {
+        const btn = findBbCodeBtn();
+        const ta = findTextarea();
+        if (!ta) return null;
+        if (btn && !btn.classList.contains('fr-active')) return null;
+        return ta;
+      },
+      2500,
+      50
+    );
+
+    if (!textarea) {
+      const btnNow = findBbCodeBtn();
+      if (bbCodeBtn && !wasActive && btnNow?.classList.contains('fr-active')) {
+        btnNow.click();
+      }
+      try {
+        await navigator.clipboard.writeText(bbcode);
+        return 'copied';
+      } catch (e) {
+        return 'failed';
+      }
+    }
+
+    const currentValue = textarea.value;
+    textarea.value = currentValue.trim() ? `${currentValue}\n\n${bbcode}` : bbcode;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+
+    // Если начинали с визуального режима — возвращаем обратно, чтобы сразу видеть превью
+    if (!wasActive) {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const btnAfter = findBbCodeBtn();
+      if (btnAfter && btnAfter.classList.contains('fr-active')) {
+        btnAfter.click();
+      }
+    }
+
+    const scrollTarget =
+      document.querySelector('form.js-quickReply .fr-box') ||
+      document.querySelector('form.js-quickReply') ||
+      textarea;
+    scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    return 'inserted';
+  };
+
   const formatClaimTitle = (rawTitle) => {
     const clean = rawTitle.trim();
     return clean.length > 27 ? `${clean.slice(0, 27)}...` : clean;
@@ -39,8 +187,8 @@
     return `
       <div class="claim-card">
         <div class="claim-index">${index}</div>
-        <div class="claim-title" title="${rawTitle}">${displayTitle}</div>
-        <a class="claim-open-btn" href="${href}" title="Перейти к иску">
+        <div class="claim-title" title="${escapeAttr(rawTitle)}">${escapeAttr(displayTitle)}</div>
+        <a class="claim-open-btn" href="${escapeAttr(href)}" title="Перейти к иску">
           <i class="md-icon">visibility</i>
         </a>
       </div>
@@ -97,6 +245,12 @@
     return clone.textContent.trim();
   };
 
+  const extractLawsuitNumber = () => {
+    const title = getCleanThreadTitle();
+    const match = title.match(/№\s*([0-9A-Za-zА-Яа-я_-]+)/);
+    return match ? match[1] : '';
+  };
+
   const host = document.createElement('div');
   host.id = 'akrapovich-helper-host';
   document.body.appendChild(host);
@@ -106,9 +260,9 @@
 
   shadow.innerHTML = `
     <link rel="stylesheet" href="${beerCssUrl}">
-    <link rel="stylesheet" href="${helperCssUrl}">
+    <link rel="stylesheet" href="${helperCssUrl}" id="akrapovichHelperCss">
 
-    <div class="akrapovich-wrapper ${isDark ? 'dark' : 'light'}" id="akrapovichWrapper">
+    <div class="akrapovich-wrapper ${isDark ? 'dark' : 'light'}" id="akrapovichWrapper" style="visibility: hidden;">
       <div class="akrapovich-stick" id="akrapovichStick" title="Акрапович #Форумный (клик — открыть, тянуть — двигать)">
         <div class="stick-arrow">
           <i>chevron_left</i>
@@ -123,6 +277,9 @@
 
       <div class="akrapovich-panel" id="akrapovichPanel">
         <div class="panel-header">
+          <button type="button" class="panel-back-btn" id="panelBackBtn" title="Назад" aria-label="Назад" hidden>
+            <i class="md-icon">arrow_back</i>
+          </button>
           <div class="panel-title" id="panelTitle">Акрапович #Форумный</div>
         </div>
 
@@ -145,12 +302,257 @@
     </div>
   `;
 
+  const helperCssLink = shadow.getElementById('akrapovichHelperCss');
   const wrapper = shadow.getElementById('akrapovichWrapper');
   const stick = shadow.getElementById('akrapovichStick');
+  const backBtn = shadow.getElementById('panelBackBtn');
   const titleEl = shadow.getElementById('panelTitle');
   const panelBody = shadow.getElementById('panelBody');
   const setupScreen = shadow.getElementById('setupScreen');
   const rotator = shadow.getElementById('taskRotator');
+
+  let savedUserName = '';
+  let savedUserNickName = '';
+  let savedUserSignature = '';
+  let savedUserTimeZone = '';
+  let activeLawsuitAction = null;
+  let activeProceedingAction = null;
+
+  const animatePanelBody = () => {
+    panelBody.classList.remove('panel-view-enter');
+    void panelBody.offsetWidth;
+    panelBody.classList.add('panel-view-enter');
+  };
+
+  const renderTakeLawsuitForm = () => {
+    const defaultNumber = extractLawsuitNumber();
+    const defaultDate = getTodayFormattedDate(savedUserTimeZone);
+    let selectedHours = getDefaultResponseHours(savedUserTimeZone);
+
+    panelBody.innerHTML = `
+      <form class="akra-form" id="takeLawsuitForm" autocomplete="off">
+        <div class="md-field">
+          <input
+            type="text"
+            id="takeLawsuitNumber"
+            name="lawsuitNumber"
+            placeholder=" "
+            value="${escapeAttr(defaultNumber)}"
+          >
+          <label for="takeLawsuitNumber">Номер иска</label>
+        </div>
+
+        <div class="md-field">
+          <input
+            type="text"
+            id="takeLawsuitDate"
+            name="lawsuitDate"
+            placeholder=" "
+            value="${escapeAttr(defaultDate)}"
+          >
+          <label for="takeLawsuitDate">Дата</label>
+        </div>
+
+        <div class="md-segmented-group">
+          <span class="md-segmented-label">Срок на ответ</span>
+          <div class="md-segmented" id="takeResponseTime" data-selected="${selectedHours}" role="radiogroup" aria-label="Срок на ответ">
+            <span class="md-segmented-thumb" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="md-segmented-option ${selectedHours === '12' ? 'is-active' : ''}"
+              data-hours="12"
+              role="radio"
+              aria-checked="${selectedHours === '12'}"
+            >
+              12 часов
+            </button>
+            <button
+              type="button"
+              class="md-segmented-option ${selectedHours === '24' ? 'is-active' : ''}"
+              data-hours="24"
+              role="radio"
+              aria-checked="${selectedHours === '24'}"
+            >
+              24 часа
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="akra-submit-btn" id="takeSubmitBtn">
+          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </form>
+    `;
+
+    const form = panelBody.querySelector('#takeLawsuitForm');
+    const submitBtn = form.querySelector('#takeSubmitBtn');
+    const submitIcon = submitBtn.querySelector('.md-icon');
+    const submitText = submitBtn.querySelector('span');
+    const segmented = form.querySelector('#takeResponseTime');
+    const options = segmented.querySelectorAll('.md-segmented-option');
+
+    options.forEach((optionBtn) => {
+      optionBtn.addEventListener('click', () => {
+        selectedHours = optionBtn.dataset.hours;
+        segmented.dataset.selected = selectedHours;
+        options.forEach((btn) => {
+          const active = btn === optionBtn;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+      });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const templates = globalThis.AkrapovichTemplates;
+      if (!templates?.buildTakeLawsuit) {
+        console.error('Акрапович: templates.js не загружен');
+        return;
+      }
+
+      submitBtn.disabled = true;
+
+      const bbcode = templates.buildTakeLawsuit({
+        lawsuitNumber: form.lawsuitNumber.value.trim(),
+        date: form.lawsuitDate.value.trim(),
+        responseHours: Number(selectedHours),
+        userNickName: savedUserNickName,
+        userSignature: savedUserSignature
+      });
+
+      const status = await insertBBCodeIntoEditor(bbcode);
+
+      if (status === 'inserted') {
+        submitIcon.textContent = 'check';
+        submitText.textContent = 'Вставлено';
+      } else if (status === 'copied') {
+        submitIcon.textContent = 'content_copy';
+        submitText.textContent = 'Скопировано';
+      } else {
+        submitIcon.textContent = 'error';
+        submitText.textContent = 'Редактор не найден';
+      }
+
+      setTimeout(() => {
+        submitIcon.textContent = 'content_paste_go';
+        submitText.textContent = 'Вставить в ответ';
+        submitBtn.disabled = false;
+      }, 1500);
+    });
+
+    animatePanelBody();
+  };
+
+  const renderLawsuitMainMenu = () => {
+    activeLawsuitAction = null;
+    activeProceedingAction = null;
+    backBtn.hidden = true;
+    titleEl.textContent = getCleanThreadTitle();
+
+    panelBody.innerHTML = `
+      <div class="lawsuit-actions">
+        ${lawsuitActions
+          .map(
+            (action) => `
+              <button type="button" class="lawsuit-action-card" data-action="${action.id}">
+                <span class="lawsuit-action-icon" aria-hidden="true">
+                  <i class="md-icon">${action.icon}</i>
+                </span>
+                <span class="lawsuit-action-label">${action.label}</span>
+                <i class="md-icon lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+
+    panelBody.querySelectorAll('.lawsuit-action-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = lawsuitActions.find((item) => item.id === btn.dataset.action);
+        if (action) renderLawsuitSubScreen(action);
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderProceedingsMenu = () => {
+    activeProceedingAction = null;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Судопроизводство';
+
+    panelBody.innerHTML = `
+      <div class="proceedings-grid">
+        ${proceedingsActions
+          .map(
+            (action) => `
+              <button type="button" class="proceedings-tile" data-proceeding="${action.id}">
+                <span class="proceedings-tile-icon" aria-hidden="true">
+                  <i class="md-icon">${action.icon}</i>
+                </span>
+                <span class="proceedings-tile-label">${action.label}</span>
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+
+    panelBody.querySelectorAll('.proceedings-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const subAction = proceedingsActions.find((item) => item.id === btn.dataset.proceeding);
+        if (subAction) {
+          activeProceedingAction = subAction;
+          backBtn.hidden = false;
+          titleEl.textContent = subAction.label;
+          panelBody.innerHTML = '';
+          animatePanelBody();
+        }
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderLawsuitSubScreen = (action) => {
+    activeLawsuitAction = action;
+    backBtn.hidden = false;
+
+    if (action.id === 'take') {
+      activeProceedingAction = null;
+      titleEl.textContent = action.label;
+      renderTakeLawsuitForm();
+      return;
+    }
+
+    if (action.id === 'proceedings') {
+      if (activeProceedingAction) {
+        titleEl.textContent = activeProceedingAction.label;
+        panelBody.innerHTML = '';
+        animatePanelBody();
+      } else {
+        renderProceedingsMenu();
+      }
+      return;
+    }
+
+    activeProceedingAction = null;
+    titleEl.textContent = action.label;
+    panelBody.innerHTML = '';
+    animatePanelBody();
+  };
+
+  backBtn.addEventListener('click', () => {
+    if (activeProceedingAction) {
+      renderProceedingsMenu();
+    } else if (activeLawsuitAction) {
+      renderLawsuitMainMenu();
+    }
+  });
 
   const updatePanelContext = (userName) => {
     const isLawsuitsSection = window.location.pathname.includes('/forums/3395');
@@ -159,10 +561,17 @@
       Boolean(document.querySelector('[name^="gazar_judge_"]'));
 
     if (isJudgeLawsuitThread) {
-      titleEl.textContent = getCleanThreadTitle();
-      panelBody.innerHTML = '';
+      if (activeLawsuitAction) {
+        renderLawsuitSubScreen(activeLawsuitAction);
+      } else {
+        renderLawsuitMainMenu();
+      }
       return;
     }
+
+    activeLawsuitAction = null;
+    activeProceedingAction = null;
+    backBtn.hidden = true;
 
     if (isLawsuitsSection) {
       titleEl.textContent = `Привет, ${userName}! Свободные иски:`;
@@ -191,33 +600,6 @@
     `;
   };
 
-  let savedUserName = '';
-
-  chrome.storage.local.get(['setupCompleted', 'userName'], (result) => {
-    if (result.setupCompleted && result.userName) {
-      savedUserName = result.userName;
-      panelBody.hidden = false;
-      setupScreen.hidden = true;
-      updatePanelContext(savedUserName);
-    } else {
-      titleEl.textContent = 'Акрапович #Форумный';
-      panelBody.hidden = true;
-      setupScreen.hidden = false;
-    }
-  });
-
-  let currentIndex = 0;
-  setInterval(() => {
-    if (setupScreen.hidden) return;
-
-    rotator.classList.add('fade-out');
-    setTimeout(() => {
-      currentIndex = (currentIndex + 1) % tasks.length;
-      rotator.textContent = tasks[currentIndex];
-      rotator.classList.remove('fade-out');
-    }, 400);
-  }, 2400);
-
   const getClampBounds = () => {
     const viewportHeight = window.innerHeight;
     const totalHeight = wrapper.offsetHeight || 360;
@@ -236,13 +618,74 @@
     return clamped;
   };
 
-  applyClampedBottom(16);
-
-  chrome.storage.local.get(['stickBottom'], (res) => {
-    if (typeof res.stickBottom === 'number') {
-      applyClampedBottom(res.stickBottom);
+  const waitForCss = new Promise((resolve) => {
+    if (helperCssLink.sheet) {
+      resolve();
+      return;
     }
+    helperCssLink.addEventListener('load', resolve, { once: true });
+    helperCssLink.addEventListener('error', resolve, { once: true });
   });
+
+  const loadStorage = new Promise((resolve) => {
+    chrome.storage.local.get(
+      [
+        'setupCompleted',
+        'userName',
+        'userNickName',
+        'userSignature',
+        'userTimeZone',
+        'stickBottom',
+        'panelOpen'
+      ],
+      resolve
+    );
+  });
+
+  Promise.all([waitForCss, loadStorage]).then(([, result]) => {
+    savedUserNickName = result.userNickName || '';
+    savedUserSignature = result.userSignature || '';
+    savedUserTimeZone = result.userTimeZone || '';
+
+    if (result.setupCompleted && result.userName) {
+      savedUserName = result.userName;
+      panelBody.hidden = false;
+      setupScreen.hidden = true;
+      updatePanelContext(savedUserName);
+    } else {
+      titleEl.textContent = 'Акрапович #Форумный';
+      backBtn.hidden = true;
+      panelBody.hidden = true;
+      setupScreen.hidden = false;
+    }
+
+    if (typeof result.stickBottom === 'number') {
+      applyClampedBottom(result.stickBottom);
+    } else {
+      applyClampedBottom(16);
+    }
+
+    wrapper.classList.toggle('is-open', Boolean(result.panelOpen));
+
+    void wrapper.offsetWidth;
+    wrapper.style.visibility = '';
+
+    requestAnimationFrame(() => {
+      wrapper.classList.add('is-ready');
+    });
+  });
+
+  let currentIndex = 0;
+  setInterval(() => {
+    if (setupScreen.hidden) return;
+
+    rotator.classList.add('fade-out');
+    setTimeout(() => {
+      currentIndex = (currentIndex + 1) % tasks.length;
+      rotator.textContent = tasks[currentIndex];
+      rotator.classList.remove('fade-out');
+    }, 400);
+  }, 2400);
 
   window.addEventListener('resize', () => {
     const currentBottom = parseFloat(wrapper.style.bottom) || 16;
@@ -293,7 +736,8 @@
       chrome.storage.local.set({ stickBottom: savedBottom });
     } else {
       const willOpen = !wrapper.classList.contains('is-open');
-      wrapper.classList.toggle('is-open');
+      wrapper.classList.toggle('is-open', willOpen);
+      chrome.storage.local.set({ panelOpen: willOpen });
       if (willOpen && !panelBody.hidden) {
         updatePanelContext(savedUserName);
       }

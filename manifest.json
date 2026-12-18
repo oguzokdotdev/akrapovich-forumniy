@@ -17,6 +17,7 @@
                 "https://forum.arizona-rp.com/*"
             ],
             "js": [
+                "helper/templates.js",
                 "helper/helper.js"
             ],
             "run_at": "document_idle"

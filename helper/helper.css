@@ -7,6 +7,9 @@
   font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   user-select: none;
   transform: translateX(440px);
+}
+
+.akrapovich-wrapper.is-ready {
   transition: transform 0.38s cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -76,7 +79,14 @@
   font-weight: normal;
   font-style: normal;
   line-height: 1;
-  display: inline-block;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
 }
@@ -126,13 +136,61 @@
   box-shadow: -6px 6px 24px rgba(0, 0, 0, 0.18);
 }
 
-/* Шапка окна в одну строку */
+/* Шапка окна в одну строку с фиксированной высотой */
 .panel-header {
-  padding: 18px 20px 14px 20px;
+  height: 60px;
+  padding: 0 20px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.panel-back-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #e6e0e9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+  text-transform: none;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.panel-back-btn[hidden] {
+  display: none !important;
+}
+
+.panel-back-btn .md-icon {
+  font-size: 20px;
+}
+
+.panel-back-btn:hover {
+  background-color: rgba(230, 224, 233, 0.1);
+}
+
+.panel-back-btn:active {
+  transform: scale(0.94);
+}
+
+.akrapovich-wrapper.light .panel-back-btn {
+  color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .panel-back-btn:hover {
+  background-color: rgba(29, 27, 32, 0.08);
 }
 
 .panel-title {
@@ -340,4 +398,510 @@
 
 .claim-open-btn .md-icon {
   font-size: 20px;
+}
+
+/* Меню действий в теме иска */
+.lawsuit-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.lawsuit-action-card {
+  flex: 1;
+  width: 100%;
+  min-height: 68px;
+  margin: 0;
+  padding: 0 18px 0 16px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  border: 1px solid #49454f;
+  background-color: #2b2930;
+  color: #e6e0e9;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-transform: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lawsuit-action-card:hover {
+  background-color: #36343b;
+  border-color: #938f99;
+}
+
+.lawsuit-action-card:active {
+  transform: scale(0.985);
+}
+
+.lawsuit-action-card:focus-visible {
+  outline: 2px solid #d0bcff;
+  outline-offset: 2px;
+}
+
+.akrapovich-wrapper.light .lawsuit-action-card {
+  background-color: #f3edf7;
+  border-color: #cac4d0;
+  color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .lawsuit-action-card:hover {
+  background-color: #ece6f0;
+  border-color: #79747e;
+}
+
+.akrapovich-wrapper.light .lawsuit-action-card:focus-visible {
+  outline-color: #6750a4;
+}
+
+/* Тональный контейнер иконки слева */
+.lawsuit-action-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: #4a4458;
+  color: #e8def8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lawsuit-action-icon .md-icon {
+  font-size: 24px;
+}
+
+.akrapovich-wrapper.light .lawsuit-action-icon {
+  background-color: #e8def8;
+  color: #1d192b;
+}
+
+/* Заголовок по центру */
+.lawsuit-action-label {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Стрелка справа */
+.lawsuit-action-chevron {
+  font-size: 22px;
+  opacity: 0.7;
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+
+.lawsuit-action-card:hover .lawsuit-action-chevron {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* Две вертикальные плитки в разделе «Судопроизводство» */
+.proceedings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+.proceedings-tile {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  border: 1px solid #49454f;
+  background-color: #2b2930;
+  color: #e6e0e9;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-transform: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.proceedings-tile:hover {
+  background-color: #36343b;
+  border-color: #938f99;
+}
+
+.proceedings-tile:active {
+  transform: scale(0.98);
+}
+
+.proceedings-tile:focus-visible {
+  outline: 2px solid #d0bcff;
+  outline-offset: 2px;
+}
+
+.akrapovich-wrapper.light .proceedings-tile {
+  background-color: #f3edf7;
+  border-color: #cac4d0;
+  color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .proceedings-tile:hover {
+  background-color: #ece6f0;
+  border-color: #79747e;
+}
+
+.akrapovich-wrapper.light .proceedings-tile:focus-visible {
+  outline-color: #6750a4;
+}
+
+.proceedings-tile-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background-color: #4a4458;
+  color: #e8def8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.proceedings-tile-icon .md-icon {
+  font-size: 30px;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.akrapovich-wrapper.light .proceedings-tile-icon {
+  background-color: #e8def8;
+  color: #1d192b;
+}
+
+.proceedings-tile-label {
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Форма «Взять в работу» (Material Design 3 Outlined Text Field) */
+.akra-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding-top: 6px;
+}
+
+.md-field {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.md-field input {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 1px solid #938f99;
+  border-radius: 12px;
+  background: transparent;
+  color: #e6e0e9;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.md-field input:hover {
+  border-color: #e6e0e9;
+}
+
+.md-field input:focus {
+  border-color: #d0bcff;
+  box-shadow: inset 0 0 0 1px #d0bcff;
+}
+
+.akrapovich-wrapper.light .md-field input {
+  border-color: #79747e;
+  color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .md-field input:hover {
+  border-color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .md-field input:focus {
+  border-color: #6750a4;
+  box-shadow: inset 0 0 0 1px #6750a4;
+}
+
+.md-field label {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  background-color: #1d1b20;
+  color: #cac4d0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+  transition:
+    top 0.16s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.16s cubic-bezier(0.2, 0, 0, 1),
+    font-size 0.16s cubic-bezier(0.2, 0, 0, 1),
+    color 0.16s ease;
+}
+
+.akrapovich-wrapper.light .md-field label {
+  background-color: #fef7ff;
+  color: #49454f;
+}
+
+.md-field input:focus + label,
+.md-field input:not(:placeholder-shown) + label {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.md-field input:focus + label {
+  color: #d0bcff;
+}
+
+.akrapovich-wrapper.light .md-field input:focus + label {
+  color: #6750a4;
+}
+
+/* MD3-свитчер срока на ответ (12 часов / 24 часа) */
+.md-segmented-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.md-segmented-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: #cac4d0;
+  padding-left: 4px;
+}
+
+.akrapovich-wrapper.light .md-segmented-label {
+  color: #49454f;
+}
+
+.md-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  height: 44px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  border: 1px solid #49454f;
+  background-color: #2b2930;
+  overflow: hidden;
+}
+
+.akrapovich-wrapper.light .md-segmented {
+  border-color: #cac4d0;
+  background-color: #f3edf7;
+}
+
+.md-segmented-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: 19px;
+  background-color: #4a4458;
+  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+
+.akrapovich-wrapper.light .md-segmented-thumb {
+  background-color: #e8def8;
+}
+
+.md-segmented[data-selected="24"] .md-segmented-thumb {
+  transform: translateX(100%);
+}
+
+.md-segmented-option {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  border: none;
+  border-radius: 19px;
+  background: transparent;
+  color: #cac4d0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.16s ease;
+}
+
+.md-segmented-option::before,
+.md-segmented-option::after {
+  content: none !important;
+  display: none !important;
+}
+
+.md-segmented-option:not(.is-active):hover {
+  background-color: rgba(230, 224, 233, 0.08);
+  color: #e6e0e9;
+}
+
+.md-segmented-option.is-active {
+  background: transparent;
+  color: #e8def8;
+  font-weight: 600;
+}
+
+.akrapovich-wrapper.light .md-segmented-option {
+  color: #49454f;
+}
+
+.akrapovich-wrapper.light .md-segmented-option:not(.is-active):hover {
+  background-color: rgba(29, 27, 32, 0.06);
+  color: #1d1b20;
+}
+
+.akrapovich-wrapper.light .md-segmented-option.is-active {
+  color: #1d192b;
+}
+
+.md-segmented-option:focus-visible {
+  outline: 2px solid #d0bcff;
+  outline-offset: -2px;
+}
+
+.akrapovich-wrapper.light .md-segmented-option:focus-visible {
+  outline-color: #6750a4;
+}
+
+/* Основная MD3-кнопка отправки формы */
+.akra-submit-btn {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  margin: auto 0 0 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 23px;
+  background-color: #d0bcff;
+  color: #381e72;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.16s ease, transform 0.12s ease;
+}
+
+.akra-submit-btn:hover {
+  opacity: 0.92;
+}
+
+.akra-submit-btn:active {
+  transform: scale(0.985);
+}
+
+.akra-submit-btn:focus-visible {
+  outline: 2px solid #d0bcff;
+  outline-offset: 2px;
+}
+
+.akra-submit-btn .md-icon {
+  font-size: 20px;
+}
+
+.akrapovich-wrapper.light .akra-submit-btn {
+  background-color: #6750a4;
+  color: #ffffff;
+}
+
+.akrapovich-wrapper.light .akra-submit-btn:focus-visible {
+  outline-color: #6750a4;
+}
+
+/* Плавное появление при переходе между экранами */
+.panel-view-enter {
+  animation: akraViewIn 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes akraViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
