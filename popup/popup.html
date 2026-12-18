@@ -8,12 +8,8 @@
   <script type="module" src="../libs/beer.min.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-row">
-      <h1>Акрапович #Форумный</h1>
-    </div>
-
-    <hr>
+  <header class="app-header">
+    <h1>Акрапович #Форумный</h1>
   </header>
 
   <!-- Первоначальный экран -->
@@ -45,8 +41,7 @@
   <!-- Основная часть после первоначальной настройки -->
   <div id="appScreens" class="app-screens" hidden>
 
-    <!-- Главное меню -->
-    <main id="homeScreen" class="app-view home-screen active">
+    <main id="homeScreen" class="home-screen">
       <h2 id="greeting" class="greeting">Привет!</h2>
 
       <div class="action-list">
@@ -109,70 +104,6 @@
       </div>
     </main>
 
-    <!-- Настройки -->
-    <main id="settingsScreen" class="app-view settings-screen" hidden>
-      <h2 class="greeting settings-title">Настройки</h2>
-
-      <form id="settingsForm" class="settings-form" novalidate>
-        <label class="settings-field">
-          <span class="settings-label">Имя</span>
-          <input
-            id="settingsUserName"
-            class="settings-input"
-            type="text"
-            autocomplete="off"
-            required
-          >
-        </label>
-
-        <label class="settings-field">
-          <span class="settings-label">Игровое имя</span>
-          <input
-            id="settingsUserNickName"
-            class="settings-input"
-            type="text"
-            placeholder="Padre Washington"
-            autocomplete="off"
-            required
-          >
-        </label>
-
-        <div class="settings-field">
-          <label class="settings-label" for="settingsUserTimeZone">
-            Часовой пояс
-          </label>
-
-          <div class="timezone-row">
-            <select
-              id="settingsUserTimeZone"
-              class="settings-input settings-select"
-              required
-            ></select>
-
-            <button
-              id="syncTimeZoneButton"
-              class="sync-button"
-              type="button"
-              aria-label="Синхронизировать с браузером"
-              title="Синхронизировать с браузером"
-            >
-              <i class="material-icon">sync</i>
-            </button>
-          </div>
-        </div>
-
-        <button class="settings-save-button" type="submit">
-          Сохранить
-        </button>
-
-        <p
-          id="settingsStatus"
-          class="settings-status"
-          aria-live="polite"
-        ></p>
-      </form>
-    </main>
-
     <div class="bottom-actions">
       <button
         id="githubButton"
@@ -183,8 +114,8 @@
       >
         <svg
           viewBox="0 0 24 24"
-          width="22"
-          height="22"
+          width="20"
+          height="20"
           fill="currentColor"
           aria-hidden="true"
         >
