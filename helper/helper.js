@@ -115,6 +115,27 @@
     return null;
   };
 
+  const triggerFroalaButton = (btn) => {
+    const opts = {
+      bubbles: true,
+      cancelable: true,
+      view: window,
+      button: 0,
+      buttons: 1,
+      which: 1
+    };
+
+    if (typeof PointerEvent === 'function') {
+      btn.dispatchEvent(new PointerEvent('pointerdown', { ...opts, pointerType: 'mouse', isPrimary: true }));
+    }
+    btn.dispatchEvent(new MouseEvent('mousedown', opts));
+    if (typeof PointerEvent === 'function') {
+      btn.dispatchEvent(new PointerEvent('pointerup', { ...opts, buttons: 0, pointerType: 'mouse', isPrimary: true }));
+    }
+    btn.dispatchEvent(new MouseEvent('mouseup', { ...opts, buttons: 0 }));
+    btn.click();
+  };
+
   const insertBBCodeIntoEditor = async (bbcode) => {
     const findBbCodeBtn = () => document.querySelector('button.fr-command[data-cmd="xfBbCode"]');
     const findTextarea = () =>
@@ -124,9 +145,9 @@
     const bbCodeBtn = findBbCodeBtn();
     const wasActive = bbCodeBtn ? bbCodeBtn.classList.contains('fr-active') : true;
 
-    // Если сейчас визуальный режим — переключаем в BB-код и ждём реального переключения
+    // Если сейчас визуальный режим — переключаем в BB-код через полную цепочку событий мыши
     if (bbCodeBtn && !wasActive) {
-      bbCodeBtn.click();
+      triggerFroalaButton(bbCodeBtn);
     }
 
     const textarea = await waitFor(
@@ -143,9 +164,16 @@
 
     if (!textarea) {
       const btnNow = findBbCodeBtn();
+      console.warn('Акрапович: не удалось переключить режим BB-кода', {
+        btnFound: Boolean(btnNow),
+        btnActive: Boolean(btnNow?.classList.contains('fr-active')),
+        textareaFound: Boolean(findTextarea())
+      });
+
       if (bbCodeBtn && !wasActive && btnNow?.classList.contains('fr-active')) {
-        btnNow.click();
+        triggerFroalaButton(btnNow);
       }
+
       try {
         await navigator.clipboard.writeText(bbcode);
         return 'copied';
@@ -164,7 +192,7 @@
       await new Promise((resolve) => setTimeout(resolve, 60));
       const btnAfter = findBbCodeBtn();
       if (btnAfter && btnAfter.classList.contains('fr-active')) {
-        btnAfter.click();
+        triggerFroalaButton(btnAfter);
       }
     }
 
