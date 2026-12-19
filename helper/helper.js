@@ -40,12 +40,116 @@
     { id: 'schedule_hearing', label: 'Назначить судебное заседание', icon: 'groups' }
   ];
 
+  const organizationSpheres = [
+    {
+      id: 'ca',
+      label: 'ЦА',
+      fullTitle: 'Центральный Аппарат',
+      icon: 'account_balance',
+      layout: 'featured',
+      items: [
+        { tileLabel: 'Правительство', displayLabel: 'Правительство', value: 'Government', featured: true },
+        { tileLabel: 'ГЦЛ', displayLabel: 'Центр Лицензирования', value: 'Licensing Center' },
+        { tileLabel: 'СтК', displayLabel: 'Страховая Компания', value: 'Insurance Company' }
+      ]
+    },
+    {
+      id: 'mj',
+      label: 'МЮ',
+      fullTitle: 'Министерство Юстиции',
+      icon: 'local_police',
+      layout: 'featured',
+      items: [
+        {
+          tileLabel: 'Федеральное Бюро Расследований',
+          displayLabel: 'Федеральное Бюро Расследований',
+          value: 'Federal Bureau of Investigation',
+          featured: true
+        },
+        { tileLabel: 'ЛСПД', displayLabel: 'Полиция г. ЛС', value: 'Los Santos Police Department' },
+        { tileLabel: 'РКШД', displayLabel: 'Полиция о. РК', value: 'Red County Sheriff Department' },
+        { tileLabel: 'СФПД', displayLabel: 'Полиция г. СФ', value: 'San Fierro Police Department' },
+        { tileLabel: 'ЛВПД', displayLabel: 'Полиция г. ЛВ', value: 'Las Venturas Police Department' }
+      ]
+    },
+    {
+      id: 'mo',
+      label: 'МО',
+      fullTitle: 'Министерство Обороны',
+      icon: 'shield',
+      layout: 'columns',
+      items: [
+        { tileLabel: 'Армия\nЛС', displayLabel: 'Армия г. ЛС', value: 'Los Santos Army' },
+        { tileLabel: 'Армия\nСФ', displayLabel: 'Армия г. СФ', value: 'San Fierro Army' },
+        { tileLabel: 'ТСР', displayLabel: 'Тюрьма Строгого Режима', value: 'Maximum Security Prison' }
+      ]
+    },
+    {
+      id: 'mh',
+      label: 'МЗ',
+      fullTitle: 'Министерство Здравоохранения',
+      icon: 'medical_services',
+      layout: 'featured',
+      items: [
+        {
+          tileLabel: 'Пожарный Департамент',
+          displayLabel: 'Пожарный Департамент',
+          value: 'Fire Department',
+          featured: true
+        },
+        { tileLabel: 'ЛСМЦ', displayLabel: 'Больница г. ЛС', value: 'Los Santos Medical Center' },
+        { tileLabel: 'ДЖМЦ', displayLabel: 'Больница Джефферсон', value: 'Jefferson Medical Center' },
+        { tileLabel: 'СФМЦ', displayLabel: 'Больница г. СФ', value: 'San Fierro Medical Center' },
+        { tileLabel: 'ЛВМЦ', displayLabel: 'Больница г. ЛВ', value: 'Las Venturas Medical Center' }
+      ]
+    },
+    {
+      id: 'media',
+      label: 'СМИ',
+      fullTitle: 'Средства Массовой Информации',
+      icon: 'newspaper',
+      layout: 'columns',
+      items: [
+        { tileLabel: 'СМИ\nЛС', displayLabel: 'Радиоцентр г. ЛС', value: 'Radiocentre Los Santos' },
+        { tileLabel: 'СМИ\nСФ', displayLabel: 'Радиоцентр г. СФ', value: 'Radiocentre San Fierro' },
+        { tileLabel: 'СМИ\nЛВ', displayLabel: 'Радиоцентр г. ЛВ', value: 'Radiocentre Las Venturas' }
+      ]
+    },
+    {
+      id: 'ministers',
+      label: 'Министры',
+      fullTitle: 'Министры',
+      icon: 'workspace_premium',
+      accent: true,
+      layout: 'featured',
+      items: [
+        { tileLabel: 'Премьер-Министр', displayLabel: 'Премьер-Министр', value: 'Prime Minister', featured: true },
+        { tileLabel: 'МЮ', displayLabel: 'Министр Юстиции', value: 'Minister of Justice' },
+        { tileLabel: 'МО', displayLabel: 'Министр Обороны', value: 'Minister of Defense' },
+        { tileLabel: 'МЗ', displayLabel: 'Министр Здравоохранения', value: 'Minister of Health' },
+        { tileLabel: 'СМИ', displayLabel: 'Министр СМИ', value: 'Minister of Mass Media' }
+      ]
+    }
+  ];
+
   const escapeAttr = (value) =>
     String(value)
       .replace(/&/g, '&amp;')
       .replace(/"/g, '&quot;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
+
+  const formatTileLabelHtml = (label) => escapeAttr(label).replace(/\n/g, '<br>');
+
+  const formatRpName = (raw) => {
+    const helper = globalThis.AkrapovichTemplates?.formatRpName;
+    if (helper) return helper(raw);
+    return String(raw || '')
+      .replace(/_/g, ' ')
+      .replace(/[.,;]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
 
   const resolveTimeZone = (timeZone) => {
     if (timeZone) {
@@ -205,6 +309,38 @@
     return 'inserted';
   };
 
+  const handleTemplateSubmit = async (submitBtn, buildBbcodeFn) => {
+    const submitIcon = submitBtn.querySelector('.md-icon');
+    const submitText = submitBtn.querySelector('span');
+
+    const bbcode = buildBbcodeFn();
+    if (!bbcode) {
+      console.error('Акрапович: templates.js не загружен или шаблон недоступен');
+      return;
+    }
+
+    submitBtn.disabled = true;
+
+    const status = await insertBBCodeIntoEditor(bbcode);
+
+    if (status === 'inserted') {
+      submitIcon.textContent = 'check';
+      submitText.textContent = 'Вставлено';
+    } else if (status === 'copied') {
+      submitIcon.textContent = 'content_copy';
+      submitText.textContent = 'Скопировано';
+    } else {
+      submitIcon.textContent = 'error';
+      submitText.textContent = 'Редактор не найден';
+    }
+
+    setTimeout(() => {
+      submitIcon.textContent = 'content_paste_go';
+      submitText.textContent = 'Вставить в ответ';
+      submitBtn.disabled = false;
+    }, 1500);
+  };
+
   const formatClaimTitle = (rawTitle) => {
     const clean = rawTitle.trim();
     return clean.length > 27 ? `${clean.slice(0, 27)}...` : clean;
@@ -279,6 +415,34 @@
     return match ? match[1] : '';
   };
 
+  const extractLawsuitParticipants = () => {
+    const firstPostBody = document.querySelector('.message--post .bbWrapper');
+    if (!firstPostBody) {
+      return { plaintiff: '', defendant: '' };
+    }
+
+    const text = firstPostBody.innerText || firstPostBody.textContent || '';
+
+    const headerMatch = text.match(
+      /Я,\s*граждан(?:ин|ка)\s+штата\s+Туксон,?\s+(.+?),\s*подаю\s+исковое\s+заявление\s+на\s+граждан(?:ина|ку)\s+штата\s+Туксон\s*[-–—]\s*([^.\n\r]+)/i
+    );
+    const accusedMatch = text.match(/Имя\s+Фамилия\s+обвиняемого\s*:\s*([^\n\r]+)/i);
+
+    const plaintiff = headerMatch ? formatRpName(headerMatch[1]) : '';
+    const headerDefendant = headerMatch ? formatRpName(headerMatch[2]) : '';
+    const accusedDefendant = accusedMatch ? formatRpName(accusedMatch[1]) : '';
+
+    let defendant = '';
+    if (headerDefendant && accusedDefendant) {
+      defendant =
+        headerDefendant.toLowerCase() === accusedDefendant.toLowerCase() ? headerDefendant : '';
+    } else {
+      defendant = headerDefendant || accusedDefendant;
+    }
+
+    return { plaintiff, defendant };
+  };
+
   const host = document.createElement('div');
   host.id = 'akrapovich-helper-host';
   document.body.appendChild(host);
@@ -345,6 +509,11 @@
   let savedUserTimeZone = '';
   let activeLawsuitAction = null;
   let activeProceedingAction = null;
+  let isSelectingOrganization = false;
+  let selectedOrgSphere = null;
+  let lawsuitParticipants = { plaintiff: '', defendant: '' };
+  let draftDefendantName = '';
+  let selectedOrganization = null;
 
   const animatePanelBody = () => {
     panelBody.classList.remove('panel-view-enter');
@@ -415,8 +584,6 @@
 
     const form = panelBody.querySelector('#takeLawsuitForm');
     const submitBtn = form.querySelector('#takeSubmitBtn');
-    const submitIcon = submitBtn.querySelector('.md-icon');
-    const submitText = submitBtn.querySelector('span');
     const segmented = form.querySelector('#takeResponseTime');
     const options = segmented.querySelectorAll('.md-segmented-option');
 
@@ -432,43 +599,172 @@
       });
     });
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
+      handleTemplateSubmit(submitBtn, () => {
+        const templates = globalThis.AkrapovichTemplates;
+        if (!templates?.buildTakeLawsuit) return null;
 
-      const templates = globalThis.AkrapovichTemplates;
-      if (!templates?.buildTakeLawsuit) {
-        console.error('Акрапович: templates.js не загружен');
-        return;
-      }
-
-      submitBtn.disabled = true;
-
-      const bbcode = templates.buildTakeLawsuit({
-        lawsuitNumber: form.lawsuitNumber.value.trim(),
-        date: form.lawsuitDate.value.trim(),
-        responseHours: Number(selectedHours),
-        userNickName: savedUserNickName,
-        userSignature: savedUserSignature
+        return templates.buildTakeLawsuit({
+          lawsuitNumber: form.lawsuitNumber.value.trim(),
+          date: form.lawsuitDate.value.trim(),
+          responseHours: Number(selectedHours),
+          userNickName: savedUserNickName,
+          userSignature: savedUserSignature
+        });
       });
+    });
 
-      const status = await insertBBCodeIntoEditor(bbcode);
+    animatePanelBody();
+  };
 
-      if (status === 'inserted') {
-        submitIcon.textContent = 'check';
-        submitText.textContent = 'Вставлено';
-      } else if (status === 'copied') {
-        submitIcon.textContent = 'content_copy';
-        submitText.textContent = 'Скопировано';
-      } else {
-        submitIcon.textContent = 'error';
-        submitText.textContent = 'Редактор не найден';
-      }
+  const renderOrgSphereScreen = (sphere) => {
+    selectedOrgSphere = sphere;
+    isSelectingOrganization = true;
+    backBtn.hidden = false;
+    titleEl.textContent = sphere.fullTitle;
 
-      setTimeout(() => {
-        submitIcon.textContent = 'content_paste_go';
-        submitText.textContent = 'Вставить в ответ';
-        submitBtn.disabled = false;
-      }, 1500);
+    const gridClass = sphere.layout === 'columns' ? 'org-items-columns' : 'org-items-featured';
+    const isFourBelow = sphere.layout === 'featured' && sphere.items.length > 3;
+
+    panelBody.innerHTML = `
+      <div class="org-items-grid ${gridClass} ${isFourBelow ? 'is-compact' : ''}">
+        ${sphere.items
+          .map(
+            (org, idx) => `
+              <button
+                type="button"
+                class="proceedings-tile org-item-btn ${org.featured ? 'is-featured' : ''} ${sphere.accent && org.featured ? 'is-accent' : ''} ${selectedOrganization?.value === org.value ? 'is-selected' : ''}"
+                data-org-index="${idx}"
+              >
+                <span class="org-item-label">${formatTileLabelHtml(org.tileLabel)}</span>
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+
+    panelBody.querySelectorAll('.org-item-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const org = sphere.items[Number(btn.dataset.orgIndex)];
+        if (!org) return;
+
+        selectedOrganization = {
+          value: org.value,
+          displayLabel: org.displayLabel,
+          icon: sphere.icon
+        };
+        renderRequestExplanationForm();
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderOrganizationPicker = () => {
+    selectedOrgSphere = null;
+    isSelectingOrganization = true;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Выбор организации';
+
+    panelBody.innerHTML = `
+      <div class="org-grid">
+        ${organizationSpheres
+          .map(
+            (sphere) => `
+              <button
+                type="button"
+                class="proceedings-tile org-tile ${sphere.accent ? 'is-accent' : ''}"
+                data-sphere="${sphere.id}"
+              >
+                <span class="proceedings-tile-icon" aria-hidden="true">
+                  <i class="md-icon">${sphere.icon}</i>
+                </span>
+                <span class="proceedings-tile-label">${sphere.label}</span>
+              </button>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+
+    panelBody.querySelectorAll('.org-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sphere = organizationSpheres.find((item) => item.id === btn.dataset.sphere);
+        if (sphere) renderOrgSphereScreen(sphere);
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderRequestExplanationForm = () => {
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Запросить пояснения';
+
+    const orgLabel = selectedOrganization ? selectedOrganization.displayLabel : 'Выбор организации';
+    const orgIcon = selectedOrganization ? selectedOrganization.icon : 'business';
+
+    panelBody.innerHTML = `
+      <form class="akra-form" id="requestExplanationForm" autocomplete="off">
+        <div class="md-field">
+          <input
+            type="text"
+            id="reqDefendantName"
+            name="defendantName"
+            placeholder=" "
+            value="${escapeAttr(draftDefendantName)}"
+          >
+          <label for="reqDefendantName">Имя ответчика</label>
+        </div>
+
+        <button type="button" class="lawsuit-action-card ${selectedOrganization ? 'has-org' : ''}" id="openOrgPickerBtn">
+          <span class="lawsuit-action-icon" aria-hidden="true">
+            <i class="md-icon">${orgIcon}</i>
+          </span>
+          <span class="lawsuit-action-label" title="${escapeAttr(orgLabel)}">${escapeAttr(orgLabel)}</span>
+          <i class="md-icon lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
+        </button>
+
+        <button type="submit" class="akra-submit-btn" id="reqSubmitBtn">
+          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </form>
+    `;
+
+    const form = panelBody.querySelector('#requestExplanationForm');
+    const defendantInput = form.querySelector('#reqDefendantName');
+    const openOrgPickerBtn = form.querySelector('#openOrgPickerBtn');
+    const submitBtn = form.querySelector('#reqSubmitBtn');
+
+    defendantInput.addEventListener('input', () => {
+      draftDefendantName = defendantInput.value;
+    });
+
+    openOrgPickerBtn.addEventListener('click', () => {
+      draftDefendantName = defendantInput.value;
+      renderOrganizationPicker();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      draftDefendantName = defendantInput.value;
+
+      handleTemplateSubmit(submitBtn, () => {
+        const templates = globalThis.AkrapovichTemplates;
+        if (!templates?.buildRequestExplanation) return null;
+
+        return templates.buildRequestExplanation({
+          lawsuitNumber: extractLawsuitNumber(),
+          organization: selectedOrganization?.value || '',
+          defendantName: form.defendantName.value.trim(),
+          userNickName: savedUserNickName
+        });
+      });
     });
 
     animatePanelBody();
@@ -477,6 +773,10 @@
   const renderLawsuitMainMenu = () => {
     activeLawsuitAction = null;
     activeProceedingAction = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    selectedOrganization = null;
+    draftDefendantName = '';
     backBtn.hidden = true;
     titleEl.textContent = getCleanThreadTitle();
 
@@ -510,6 +810,8 @@
 
   const renderProceedingsMenu = () => {
     activeProceedingAction = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
     backBtn.hidden = false;
     titleEl.textContent = 'Судопроизводство';
 
@@ -533,13 +835,20 @@
     panelBody.querySelectorAll('.proceedings-tile').forEach((btn) => {
       btn.addEventListener('click', () => {
         const subAction = proceedingsActions.find((item) => item.id === btn.dataset.proceeding);
-        if (subAction) {
-          activeProceedingAction = subAction;
-          backBtn.hidden = false;
-          titleEl.textContent = subAction.label;
-          panelBody.innerHTML = '';
-          animatePanelBody();
+        if (!subAction) return;
+
+        activeProceedingAction = subAction;
+        if (subAction.id === 'request_explanation') {
+          lawsuitParticipants = extractLawsuitParticipants();
+          draftDefendantName = lawsuitParticipants.defendant;
+          renderRequestExplanationForm();
+          return;
         }
+
+        backBtn.hidden = false;
+        titleEl.textContent = subAction.label;
+        panelBody.innerHTML = '';
+        animatePanelBody();
       });
     });
 
@@ -552,6 +861,8 @@
 
     if (action.id === 'take') {
       activeProceedingAction = null;
+      isSelectingOrganization = false;
+      selectedOrgSphere = null;
       titleEl.textContent = action.label;
       renderTakeLawsuitForm();
       return;
@@ -559,6 +870,16 @@
 
     if (action.id === 'proceedings') {
       if (activeProceedingAction) {
+        if (activeProceedingAction.id === 'request_explanation') {
+          if (selectedOrgSphere) {
+            renderOrgSphereScreen(selectedOrgSphere);
+          } else if (isSelectingOrganization) {
+            renderOrganizationPicker();
+          } else {
+            renderRequestExplanationForm();
+          }
+          return;
+        }
         titleEl.textContent = activeProceedingAction.label;
         panelBody.innerHTML = '';
         animatePanelBody();
@@ -569,13 +890,19 @@
     }
 
     activeProceedingAction = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
     titleEl.textContent = action.label;
     panelBody.innerHTML = '';
     animatePanelBody();
   };
 
   backBtn.addEventListener('click', () => {
-    if (activeProceedingAction) {
+    if (selectedOrgSphere) {
+      renderOrganizationPicker();
+    } else if (isSelectingOrganization) {
+      renderRequestExplanationForm();
+    } else if (activeProceedingAction) {
       renderProceedingsMenu();
     } else if (activeLawsuitAction) {
       renderLawsuitMainMenu();
@@ -589,6 +916,7 @@
       Boolean(document.querySelector('[name^="gazar_judge_"]'));
 
     if (isJudgeLawsuitThread) {
+      lawsuitParticipants = extractLawsuitParticipants();
       if (activeLawsuitAction) {
         renderLawsuitSubScreen(activeLawsuitAction);
       } else {
@@ -599,6 +927,8 @@
 
     activeLawsuitAction = null;
     activeProceedingAction = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
     backBtn.hidden = true;
 
     if (isLawsuitsSection) {

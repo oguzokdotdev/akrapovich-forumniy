@@ -1,4 +1,14 @@
 (() => {
+  const HEADER = `[CENTER][FONT=courier new][IMG width="274px"]https://i.imgur.com/y77Cwct.png[/IMG]
+[IMG]https://i.imgur.com/03s50C0.png[/IMG][/FONT][/CENTER]`;
+
+  const formatRpName = (raw) =>
+    String(raw || '')
+      .replace(/_/g, ' ')
+      .replace(/[.,;]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
   const buildTakeLawsuit = ({
     lawsuitNumber = '',
     date = '',
@@ -9,8 +19,7 @@
     const nick = userNickName || 'Nick_Name';
     const signature = userSignature || '';
 
-    return `[CENTER][FONT=courier new][IMG width="274px"]https://i.imgur.com/y77Cwct.png[/IMG]
-[IMG]https://i.imgur.com/03s50C0.png[/IMG][/FONT][/CENTER]
+    return `${HEADER}
 [RIGHT][FONT=courier new]Судейская коллегия штата Tucson
 Судья ${nick}[/FONT][/RIGHT]
 [CENTER]
@@ -22,7 +31,50 @@ ${responseHours} часов.[/FONT]
 Подпись: ${signature}[/FONT][/RIGHT]`;
   };
 
+  const buildRequestExplanation = ({
+    lawsuitNumber = '',
+    organization = '',
+    defendantName = '',
+    userNickName = ''
+  }) => {
+    const nick = userNickName || 'Nick_Name';
+    const judgeRpName = formatRpName(nick) || 'Nick Name судьи';
+    const org = organization.trim() || 'ORGANIZATION';
+    const defendant = formatRpName(defendantName) || 'Nick Name';
+
+    return `${HEADER}
+[RIGHT][FONT=courier new]Судейская коллегия штата Tucson
+Судья ${nick}[/FONT][/RIGHT]
+[CENTER]
+[FONT=courier new]Рассмотрел представленные доказательства по делу №${lawsuitNumber}.
+
+П О С Т А Н О В Л Я Ю:
+
+1. Запросить видео-фиксацию и пояснения у сотрудника [I]${org} — ${defendant}.[/I]
+2. Установить срок предоставления фиксации и пояснений — 24 часа.
+
+Форма предоставления доказательств:
+[SPOILER="Форма"]
+To The Court Of The State of Tucson
+To Judge - [I]${judgeRpName}[/I].
+From - [I]${org}, ${defendant}[/I].
+
+Предоставление пояснения.
+Я, гражданин штата Туксон, предоставляю пояснение суду, согласно постановления.
+Пояснение ситуации
+
+К своим  словам, прикладываю видео-фиксацию
+Видео-фиксация
+[SPOILER="Time Codes"]
+00:00 - начало ситуации
+[/SPOILER]
+Я, гражданин штата Туксон клянусь что сказаное мною в данном документе поданным мною в суд сказано правда и только правда. Доказательства не изменены.
+[/SPOILER][/FONT][/CENTER]`;
+  };
+
   globalThis.AkrapovichTemplates = {
-    buildTakeLawsuit
+    formatRpName,
+    buildTakeLawsuit,
+    buildRequestExplanation
   };
 })();

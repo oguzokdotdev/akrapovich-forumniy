@@ -439,6 +439,15 @@
     transform 0.12s cubic-bezier(0.2, 0, 0, 1);
 }
 
+.akra-form .lawsuit-action-card {
+  flex: 0 0 auto;
+  min-height: 72px;
+}
+
+.lawsuit-action-card.has-org .lawsuit-action-label {
+  font-size: 14px;
+}
+
 .lawsuit-action-card:hover {
   background-color: #36343b;
   border-color: #938f99;
@@ -522,6 +531,32 @@
   min-height: 0;
 }
 
+/* Сетка 3x2 в разделе «Выбор организации» */
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Сетки организаций внутри выбранной сферы */
+.org-items-grid {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.org-items-featured {
+  grid-template-columns: 1fr 1fr;
+}
+
+.org-items-columns {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .proceedings-tile {
   width: 100%;
   height: 100%;
@@ -551,6 +586,98 @@
     background-color 0.2s cubic-bezier(0.2, 0, 0, 1),
     border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
     transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.org-tile {
+  padding: 14px 8px;
+  border-radius: 20px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.org-tile .proceedings-tile-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.org-tile .proceedings-tile-icon .md-icon {
+  font-size: 26px;
+}
+
+.org-item-btn {
+  padding: 14px 12px;
+  border-radius: 18px;
+  gap: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.org-items-grid.is-compact .org-item-btn {
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.org-item-btn.is-featured {
+  grid-column: 1 / -1;
+}
+
+.org-items-columns .org-item-btn {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.org-item-btn.is-selected {
+  border-color: #d0bcff;
+  background-color: #3a2d4c;
+  color: #e8def8;
+}
+
+.akrapovich-wrapper.light .org-item-btn.is-selected {
+  border-color: #6750a4;
+  background-color: #e8def8;
+  color: #1d192b;
+}
+
+.org-item-label {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.org-tile.is-accent,
+.org-item-btn.is-accent {
+  background-color: #3a2d4c;
+  border-color: #6b538c;
+}
+
+.org-tile.is-accent:hover,
+.org-item-btn.is-accent:hover {
+  background-color: #46375b;
+  border-color: #d0bcff;
+}
+
+.org-tile.is-accent .proceedings-tile-icon {
+  background-color: #d0bcff;
+  color: #381e72;
+}
+
+.akrapovich-wrapper.light .org-tile.is-accent,
+.akrapovich-wrapper.light .org-item-btn.is-accent {
+  background-color: #efe5ff;
+  border-color: #b69df8;
+}
+
+.akrapovich-wrapper.light .org-tile.is-accent:hover,
+.akrapovich-wrapper.light .org-item-btn.is-accent:hover {
+  background-color: #e6d7ff;
+  border-color: #6750a4;
+}
+
+.akrapovich-wrapper.light .org-tile.is-accent .proceedings-tile-icon {
+  background-color: #6750a4;
+  color: #ffffff;
 }
 
 .proceedings-tile:hover {
@@ -611,7 +738,7 @@
   word-break: break-word;
 }
 
-/* Форма «Взять в работу» (Material Design 3 Outlined Text Field) */
+/* Формы (Material Design 3 Outlined Text Field) */
 .akra-form {
   display: flex;
   flex-direction: column;
