@@ -2,12 +2,170 @@
   const HEADER = `[CENTER][FONT=courier new][IMG width="274px"]https://i.imgur.com/y77Cwct.png[/IMG]
 [IMG]https://i.imgur.com/03s50C0.png[/IMG][/FONT][/CENTER]`;
 
+  const MONTHS_GENITIVE = [
+    'января',
+    'февраля',
+    'марта',
+    'апреля',
+    'мая',
+    'июня',
+    'июля',
+    'августа',
+    'сентября',
+    'октября',
+    'ноября',
+    'декабря'
+  ];
+
+  const RULING_CATEGORIES = [
+    {
+      id: 'crimes',
+      title: 'Раздел I. Преступления и ордера.',
+      items: [
+        'Признать гражданина Name Surname виновным в совершении преступления, предусмотренного ч. X ст. Y Уголовного Кодекса штата Tucson. ( гражданские )',
+        'Признать сотрудника Organization — Name Surname виновным в нарушении ст. 7 Закона "О государственной службе штата Tucson" в связи с совершением преступления, предусмотренного ч. X ст. Y Уголовного Кодекса штата Tucson. ( госс )',
+        'Признать гражданина Name Surname невиновным в совершении преступления, предусмотренного ч. X ст. Y Уголовного Кодекса штата Tucson.',
+        'Выдать ордер на арест гражданина Name Surname с присвоением 1-6 уровня розыска и обязать правоохранительные органы штата Tucson произвести его арест.',
+        'Выдать ордер на проведение обыска гражданина Name Surname и обязать правоохранительные органы штата Tucson провести его обыск.',
+        'Освободить гражданина Name Surname из-под стражи в Maximum Security Prison в случае, если он там находится.',
+        'Вынести гражданина Name Surname из базы разыскиваемых.'
+      ]
+    },
+    {
+      id: 'legality',
+      title: 'Раздел II. Правомерность действий.',
+      items: [
+        'Признать действия гражданина Name Surname неправомерными в связи с непредоставлением доказательств.',
+        'Признать действия гражданина Name Surname неправомерными в связи с нарушением ч. X ст. Y Какого-то Кодекса штата Tucson',
+        'Признать действия гражданина Name Surname неправомерными в связи с нарушением ст. X Закона "О чём-то штата Tucson"',
+        'Признать действия гражданина Name Surname правомерными.'
+      ]
+    },
+    {
+      id: 'gov_general',
+      title: 'Раздел III. Гос. - общее',
+      items: [
+        'Признать сотрудника Organization — Name Surname виновным в нарушении ст. X Закона "О чём-то штата Tucson".',
+        'Признать сотрудника Organization — Name Surname виновным в нарушении ст. 7 Закона "О государственной службе штата Tucson" в связи с нарушением ч. X ст. Y Н-ного Кодекса штата Tucson.'
+      ]
+    },
+    {
+      id: 'gov_disciplinary',
+      title: 'Раздел IV. Гос. - дисциплинарка',
+      items: [
+        'Провести сотруднику Organization — Name Surname беседу на тему "Тема".',
+        'Назначить сотруднику Organization — Name Surname дисциплинарную меру взыскания в виде предупреждения.',
+        'Назначить сотруднику Organization — Name Surname дисциплинарную меру взыскания в виде выговора.',
+        'Назначить сотруднику Organization — Name Surname дисциплинарную меру взыскания в виде двух выговоров.',
+        'Отстранить сотрудника Organization — Name Surname от занимаемой им должности без права на восстановление.',
+        'Снять с сотрудника Organization — Name Surname дисциплинарную меру взыскания в виде предупреждения.',
+        'Снять с сотрудника Organization — Name Surname дисциплинарную меру взыскания в виде выговора.',
+        'Снять с сотрудника Organization — Name Surname дисциплинарную меру взыскания в виде двух выговоров.',
+        'Восстановить гражданина Name Surname на X порядковую должность в Organization.'
+      ]
+    },
+    {
+      id: 'mixed',
+      title: 'Раздел V. Смешанные наказания и компенсация',
+      items: [
+        'Назначить гражданину Name Surname административный штраф в размере $X',
+        'Назначить гражданину Name Surname исправительные работы на ферме/заводе в виде X стогов сена/деталей.',
+        'Назначить гражданину Name Surname компенсацию морально-физического вреда в размере $X.',
+        'Обязать X выплатить компенсацию морально-физического вреда в размере $X в течение 48 часов с момента вынесения постановления.'
+      ]
+    },
+    {
+      id: 'uncategorized',
+      title: 'Без категории',
+      items: [
+        'Прекратить судопроизводство по исковому заявлению №N в связи с окончанием разбирательств.'
+      ]
+    }
+  ];
+
   const formatRpName = (raw) =>
     String(raw || '')
       .replace(/_/g, ' ')
       .replace(/[.,;]+$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
+
+  const getCurrentDateParts = (timeZone) => {
+    try {
+      const options = { day: 'numeric', month: 'numeric', year: 'numeric' };
+      if (timeZone) options.timeZone = timeZone;
+      const parts = new Intl.DateTimeFormat('en-GB', options).formatToParts(new Date());
+      return {
+        day: Number(parts.find((p) => p.type === 'day')?.value || 1),
+        month: Number(parts.find((p) => p.type === 'month')?.value || 1),
+        year: Number(parts.find((p) => p.type === 'year')?.value || new Date().getFullYear())
+      };
+    } catch (e) {
+      const now = new Date();
+      return {
+        day: now.getDate(),
+        month: now.getMonth() + 1,
+        year: now.getFullYear()
+      };
+    }
+  };
+
+  const parseDateParts = (dateStr) => {
+    const match = String(dateStr || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
+    if (!match) return null;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    let year = Number(match[3]);
+    if (year < 100) year += 2000;
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return null;
+    }
+    return { day, month, year };
+  };
+
+  const formatRussianLongDate = (dateStr, timeZone) => {
+    const today = getCurrentDateParts(timeZone);
+    const parsed = parseDateParts(dateStr) || today;
+
+    const todayUtc = Date.UTC(today.year, today.month - 1, today.day);
+    const targetUtc = Date.UTC(parsed.year, parsed.month - 1, parsed.day);
+    const diffDays = Math.round((todayUtc - targetUtc) / 86400000);
+
+    const formatted = `${parsed.day} ${MONTHS_GENITIVE[parsed.month - 1]} ${parsed.year} года`;
+
+    if (diffDays === 0) return `Сегодня, ${formatted}`;
+    if (diffDays === 1) return `Вчера, ${formatted}`;
+    return formatted;
+  };
+
+  const buildDescriptiveCivil = ({
+    filingDate = '',
+    plaintiffName = '',
+    defendantName = '',
+    timeZone = ''
+  }) => {
+    const datePhrase = formatRussianLongDate(filingDate, timeZone);
+    const plaintiff = formatRpName(plaintiffName) || 'Nick Name';
+    const defendant = formatRpName(defendantName) || 'Nick Name';
+
+    return `${datePhrase}, гражданин ${plaintiff} подал исковое заявление в отношении гражданина ${defendant} по факту X.`;
+  };
+
+  const buildDescriptiveFederal = ({
+    filingDate = '',
+    plaintiffName = '',
+    defendantName = '',
+    organization = '',
+    timeZone = ''
+  }) => {
+    const datePhrase = formatRussianLongDate(filingDate, timeZone);
+    const plaintiff = formatRpName(plaintiffName) || 'nn';
+    const defendant = formatRpName(defendantName) || 'nn';
+    const org = String(organization || '').trim() || 'org';
+
+    return `${datePhrase}, в ходе осуществления надзорной деятельности сотрудником правоохранительного органа штата Tucson — ${plaintiff}, им был выявлен факт неисполнения служебных обязанностей сотрудником ${org} — ${defendant}. Спящий сотрудник был обнаружен в неположенном для сна месте.`;
+  };
 
   const buildTakeLawsuit = ({
     lawsuitNumber = '',
@@ -120,10 +278,53 @@ From - [I]${org}, ${defendant}[/I].
 Подпись: ${signature}[/FONT][/RIGHT]`;
   };
 
+  const buildVerdict = ({
+    lawsuitNumber = '',
+    filingDate = '',
+    plaintiffName = '',
+    establishedText = '',
+    rulingItems = [],
+    userNickName = ''
+  }) => {
+    const nick = userNickName || 'Nick_Name';
+    const plaintiff = formatRpName(plaintiffName) || 'Nick Name';
+    const establishedBlock = String(establishedText || '').trim();
+    const cleanedItems = Array.isArray(rulingItems)
+      ? rulingItems.map((item) => String(item || '').trim()).filter(Boolean)
+      : [];
+    const rulingBlock =
+      cleanedItems.length > 0
+        ? cleanedItems.map((item, idx) => `${idx + 1}. ${item}`).join('\n')
+        : '1.\n2.\n3.';
+
+    return `${HEADER}
+[RIGHT][FONT=courier new]Судейская коллегия штата Tucson
+Судья ${nick}[/FONT][/RIGHT]
+[CENTER]
+[FONT=courier new]Я, судья штата Tucson, руководствуясь принципами справедливости, а также законами штата Tucson, выношу решение по исковому заявлению №${lawsuitNumber}, поступившего от ${filingDate} от гражданина ${plaintiff}.
+
+У С Т А Н О В И Л:
+${establishedBlock ? `\n${establishedBlock}\n` : '\n'}
+[FONT=courier new]П О С Т А Н О В Л Я Ю:
+
+${rulingBlock}[/FONT]
+
+Приговор вступает в законную силу с момента его вынесения.
+Дело по данному исковому делу считать закрытым с момента вынесения приговора.
+Приговор подлежит обжалованию в [URL='https://forum.arizona-rp.com/forums/625/'][COLOR=rgb(247, 218, 100)]Кабинете Апелляции[/COLOR][/URL] в течении 5 рабочих дней.
+Все судебные издержки по исполнению данного приговора покрываются за счет государства.
+Судебные издержки по обжалованию приговора покрываются за счет осужденных и их законных представителей.[/FONT][/CENTER]`;
+  };
+
   globalThis.AkrapovichTemplates = {
+    RULING_CATEGORIES,
     formatRpName,
+    formatRussianLongDate,
+    buildDescriptiveCivil,
+    buildDescriptiveFederal,
     buildTakeLawsuit,
     buildRequestExplanation,
-    buildScheduleHearing
+    buildScheduleHearing,
+    buildVerdict
   };
 })();

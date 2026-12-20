@@ -40,6 +40,11 @@
     { id: 'schedule_hearing', label: 'Назначить судебное заседание', icon: 'groups' }
   ];
 
+  const verdictActions = [
+    { id: 'descriptive', label: 'Описательная часть', icon: 'description' },
+    { id: 'operative', label: 'Резолютивная часть', icon: 'fact_check' }
+  ];
+
   const organizationSpheres = [
     {
       id: 'ca',
@@ -487,6 +492,9 @@
             <i class="md-icon">arrow_back</i>
           </button>
           <div class="panel-title" id="panelTitle">Акрапович #Форумный</div>
+          <button type="button" class="panel-add-btn" id="panelAddBtn" title="Добавить пункт" aria-label="Добавить пункт" hidden>
+            <i class="md-icon">add</i>
+          </button>
           <button
             type="button"
             class="panel-update-btn"
@@ -522,6 +530,7 @@
   const wrapper = shadow.getElementById('akrapovichWrapper');
   const stick = shadow.getElementById('akrapovichStick');
   const backBtn = shadow.getElementById('panelBackBtn');
+  const addBtn = shadow.getElementById('panelAddBtn');
   const titleEl = shadow.getElementById('panelTitle');
   const updateBtn = shadow.getElementById('panelUpdateBtn');
   const panelBody = shadow.getElementById('panelBody');
@@ -571,11 +580,16 @@
   let savedUserTimeZone = '';
   let activeLawsuitAction = null;
   let activeProceedingAction = null;
+  let activeVerdictAction = null;
   let isSelectingOrganization = false;
   let selectedOrgSphere = null;
   let lawsuitParticipants = { plaintiff: '', defendant: '', filingDate: '' };
   let draftDefendantName = '';
   let selectedOrganization = null;
+  let draftDescriptiveType = 'civil';
+  let draftEstablishedText = '';
+  let draftRulingItems = ['', '', ''];
+  let activeRulingPickerIndex = null;
 
   const animatePanelBody = () => {
     panelBody.classList.remove('panel-view-enter');
@@ -583,7 +597,56 @@
     panelBody.classList.add('panel-view-enter');
   };
 
+  const buildDescriptiveTemplate = (type) => {
+    const templates = globalThis.AkrapovichTemplates;
+    if (!templates) return '';
+
+    const payload = {
+      filingDate: lawsuitParticipants.filingDate,
+      plaintiffName: lawsuitParticipants.plaintiff,
+      defendantName: lawsuitParticipants.defendant,
+      timeZone: savedUserTimeZone
+    };
+
+    if (type === 'federal' && templates.buildDescriptiveFederal) {
+      return templates.buildDescriptiveFederal(payload);
+    }
+    if (templates.buildDescriptiveCivil) {
+      return templates.buildDescriptiveCivil(payload);
+    }
+    return '';
+  };
+
+  const applyRulingPlaceholders = (text) => {
+    const lawsuitNumber = extractLawsuitNumber();
+    if (!lawsuitNumber) return text;
+    return text.replace(/№N\b/g, `№${lawsuitNumber}`);
+  };
+
+  const submitVerdict = (submitBtn) => {
+    handleTemplateSubmit(submitBtn, () => {
+      const templates = globalThis.AkrapovichTemplates;
+      if (!templates?.buildVerdict) return null;
+
+      return templates.buildVerdict({
+        lawsuitNumber: extractLawsuitNumber(),
+        filingDate: lawsuitParticipants.filingDate,
+        plaintiffName: lawsuitParticipants.plaintiff,
+        establishedText: draftEstablishedText,
+        rulingItems: draftRulingItems,
+        userNickName: savedUserNickName
+      });
+    });
+  };
+
+  addBtn.addEventListener('click', () => {
+    if (activeVerdictAction?.id !== 'operative' || activeRulingPickerIndex !== null) return;
+    draftRulingItems.push('');
+    renderOperativeScreen(true);
+  });
+
   const renderTakeLawsuitForm = () => {
+    addBtn.hidden = true;
     const defaultNumber = extractLawsuitNumber();
     const defaultDate = getTodayFormattedDate(savedUserTimeZone);
     let selectedHours = getDefaultResponseHours(savedUserTimeZone);
@@ -681,6 +744,7 @@
   };
 
   const renderOrgSphereScreen = (sphere) => {
+    addBtn.hidden = true;
     selectedOrgSphere = sphere;
     isSelectingOrganization = true;
     backBtn.hidden = false;
@@ -725,6 +789,7 @@
   };
 
   const renderOrganizationPicker = () => {
+    addBtn.hidden = true;
     selectedOrgSphere = null;
     isSelectingOrganization = true;
     backBtn.hidden = false;
@@ -762,6 +827,7 @@
   };
 
   const renderRequestExplanationForm = () => {
+    addBtn.hidden = true;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
     backBtn.hidden = false;
@@ -833,6 +899,7 @@
   };
 
   const renderScheduleHearingForm = () => {
+    addBtn.hidden = true;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
     backBtn.hidden = false;
@@ -962,13 +1029,308 @@
     animatePanelBody();
   };
 
+  const renderDescriptiveScreen = () => {
+    addBtn.hidden = true;
+    activeRulingPickerIndex = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Описательная часть';
+
+    if (!draftEstablishedText.trim()) {
+      draftEstablishedText = buildDescriptiveTemplate(draftDescriptiveType);
+    }
+
+    panelBody.innerHTML = `
+      <div class="akra-form" id="descriptiveForm">
+        <div class="md-segmented" id="descriptiveTypeSwitch" data-selected="${draftDescriptiveType}" role="radiogroup" aria-label="Тип дела">
+          <span class="md-segmented-thumb" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="md-segmented-option ${draftDescriptiveType === 'civil' ? 'is-active' : ''}"
+            data-type="civil"
+            role="radio"
+            aria-checked="${draftDescriptiveType === 'civil'}"
+          >
+            Гражданское дело
+          </button>
+          <button
+            type="button"
+            class="md-segmented-option ${draftDescriptiveType === 'federal' ? 'is-active' : ''}"
+            data-type="federal"
+            role="radio"
+            aria-checked="${draftDescriptiveType === 'federal'}"
+          >
+            Федеральное дело
+          </button>
+        </div>
+
+        <textarea
+          class="md-textarea"
+          id="descriptiveTextarea"
+          name="establishedText"
+          placeholder="Текст описательной части..."
+          spellcheck="true"
+        >${escapeAttr(draftEstablishedText)}</textarea>
+      </div>
+    `;
+
+    const form = panelBody.querySelector('#descriptiveForm');
+    const segmented = form.querySelector('#descriptiveTypeSwitch');
+    const options = segmented.querySelectorAll('.md-segmented-option');
+    const textarea = form.querySelector('#descriptiveTextarea');
+
+    textarea.addEventListener('input', () => {
+      draftEstablishedText = textarea.value;
+    });
+
+    options.forEach((optionBtn) => {
+      optionBtn.addEventListener('click', () => {
+        const nextType = optionBtn.dataset.type;
+        if (nextType === draftDescriptiveType) return;
+
+        draftDescriptiveType = nextType;
+        segmented.dataset.selected = nextType;
+        options.forEach((btn) => {
+          const active = btn === optionBtn;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
+
+        draftEstablishedText = buildDescriptiveTemplate(nextType);
+        textarea.value = draftEstablishedText;
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderOperativePicker = (rowIndex) => {
+    const categories = globalThis.AkrapovichTemplates?.RULING_CATEGORIES || [];
+    const currentValue = (draftRulingItems[rowIndex] || '').trim();
+    activeRulingPickerIndex = rowIndex;
+    addBtn.hidden = true;
+    backBtn.hidden = false;
+    titleEl.textContent = `Пункт №${rowIndex + 1}`;
+
+    panelBody.innerHTML = `
+      <div class="operative-picker" id="operativePicker">
+        ${categories
+          .map(
+            (cat) => `
+              <div class="operative-cat-group" data-cat-id="${escapeAttr(cat.id)}">
+                <button type="button" class="operative-cat-btn" aria-expanded="false">
+                  <span>${escapeAttr(cat.title)}</span>
+                  <i class="md-icon operative-cat-chevron" aria-hidden="true">expand_more</i>
+                </button>
+                <div class="operative-cat-items">
+                  ${cat.items
+                    .map((itemText, itemIdx) => {
+                      const resolved = applyRulingPlaceholders(itemText);
+                      const isSelected = currentValue && currentValue === resolved;
+                      return `
+                        <button
+                          type="button"
+                          class="operative-item-btn ${isSelected ? 'is-selected' : ''}"
+                          data-cat-id="${escapeAttr(cat.id)}"
+                          data-item-index="${itemIdx}"
+                        >
+                          ${escapeAttr(resolved)}
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            `
+          )
+          .join('')}
+      </div>
+    `;
+
+    const picker = panelBody.querySelector('#operativePicker');
+    const groups = picker.querySelectorAll('.operative-cat-group');
+
+    groups.forEach((group) => {
+      const catBtn = group.querySelector('.operative-cat-btn');
+      catBtn.addEventListener('click', () => {
+        const willOpen = !group.classList.contains('is-open');
+        groups.forEach((other) => {
+          other.classList.remove('is-open');
+          other.querySelector('.operative-cat-btn').setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          group.classList.add('is-open');
+          catBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    picker.querySelectorAll('.operative-item-btn').forEach((itemBtn) => {
+      itemBtn.addEventListener('click', () => {
+        const cat = categories.find((c) => c.id === itemBtn.dataset.catId);
+        const rawText = cat?.items[Number(itemBtn.dataset.itemIndex)];
+        if (!rawText) return;
+
+        draftRulingItems[rowIndex] = applyRulingPlaceholders(rawText);
+        activeRulingPickerIndex = null;
+        renderOperativeScreen();
+      });
+    });
+
+    animatePanelBody();
+  };
+
+  const renderOperativeScreen = (scrollToBottom = false) => {
+    activeRulingPickerIndex = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    backBtn.hidden = false;
+    addBtn.hidden = false;
+    titleEl.textContent = 'Резолютивная часть';
+
+    panelBody.innerHTML = `
+      <div class="akra-form">
+        <div class="operative-list" id="operativeList">
+          ${draftRulingItems
+            .map((value, idx) => {
+              const hasValue = Boolean(String(value || '').trim());
+              const display = hasValue ? value : 'Выберите пункт...';
+              return `
+                <div class="operative-row">
+                  <div class="claim-index">${idx + 1}</div>
+                  <button
+                    type="button"
+                    class="operative-select-btn ${hasValue ? '' : 'is-placeholder'}"
+                    data-row-index="${idx}"
+                    title="${escapeAttr(display)}"
+                  >
+                    <span class="operative-select-text">${escapeAttr(display)}</span>
+                    <i class="md-icon" aria-hidden="true">expand_more</i>
+                  </button>
+                  <button
+                    type="button"
+                    class="operative-remove-btn"
+                    data-remove-index="${idx}"
+                    title="${draftRulingItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
+                    aria-label="${draftRulingItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
+                  >
+                    <i class="md-icon" aria-hidden="true">close</i>
+                  </button>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    const list = panelBody.querySelector('#operativeList');
+
+    list.querySelectorAll('.operative-select-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderOperativePicker(Number(btn.dataset.rowIndex));
+      });
+    });
+
+    list.querySelectorAll('.operative-remove-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.removeIndex);
+        if (draftRulingItems.length > 1) {
+          draftRulingItems.splice(idx, 1);
+        } else {
+          draftRulingItems[0] = '';
+        }
+        renderOperativeScreen();
+      });
+    });
+
+    if (scrollToBottom) {
+      list.scrollTop = list.scrollHeight;
+    } else {
+      animatePanelBody();
+    }
+  };
+
+  const renderVerdictMenu = () => {
+    addBtn.hidden = true;
+    activeVerdictAction = null;
+    activeRulingPickerIndex = null;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Вынести постановление';
+
+    panelBody.innerHTML = `
+      <div class="akra-form">
+        <div class="proceedings-grid">
+          ${verdictActions
+            .map(
+              (action) => `
+                <button type="button" class="proceedings-tile" data-verdict="${action.id}">
+                  <span class="proceedings-tile-icon" aria-hidden="true">
+                    <i class="md-icon">${action.icon}</i>
+                  </span>
+                  <span class="proceedings-tile-label">${action.label}</span>
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+
+        <button type="button" class="akra-submit-btn" id="verdictSubmitBtn">
+          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </div>
+    `;
+
+    panelBody.querySelectorAll('.proceedings-tile').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const subAction = verdictActions.find((item) => item.id === btn.dataset.verdict);
+        if (!subAction) return;
+
+        activeVerdictAction = subAction;
+        lawsuitParticipants = extractLawsuitParticipants();
+
+        if (subAction.id === 'descriptive') {
+          renderDescriptiveScreen();
+          return;
+        }
+
+        if (subAction.id === 'operative') {
+          renderOperativeScreen();
+          return;
+        }
+
+        backBtn.hidden = false;
+        titleEl.textContent = subAction.label;
+        panelBody.innerHTML = '';
+        animatePanelBody();
+      });
+    });
+
+    const submitBtn = panelBody.querySelector('#verdictSubmitBtn');
+    submitBtn.addEventListener('click', () => {
+      submitVerdict(submitBtn);
+    });
+
+    animatePanelBody();
+  };
+
   const renderLawsuitMainMenu = () => {
+    addBtn.hidden = true;
     activeLawsuitAction = null;
     activeProceedingAction = null;
+    activeVerdictAction = null;
+    activeRulingPickerIndex = null;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
     selectedOrganization = null;
     draftDefendantName = '';
+    draftDescriptiveType = 'civil';
+    draftEstablishedText = '';
+    draftRulingItems = ['', '', ''];
     backBtn.hidden = true;
     titleEl.textContent = getCleanThreadTitle();
 
@@ -1001,6 +1363,7 @@
   };
 
   const renderProceedingsMenu = () => {
+    addBtn.hidden = true;
     activeProceedingAction = null;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
@@ -1059,6 +1422,8 @@
 
     if (action.id === 'take') {
       activeProceedingAction = null;
+      activeVerdictAction = null;
+      activeRulingPickerIndex = null;
       isSelectingOrganization = false;
       selectedOrgSphere = null;
       titleEl.textContent = action.label;
@@ -1067,6 +1432,8 @@
     }
 
     if (action.id === 'proceedings') {
+      activeVerdictAction = null;
+      activeRulingPickerIndex = null;
       if (activeProceedingAction) {
         if (activeProceedingAction.id === 'request_explanation') {
           if (selectedOrgSphere) {
@@ -1091,7 +1458,37 @@
       return;
     }
 
+    if (action.id === 'close') {
+      activeProceedingAction = null;
+      isSelectingOrganization = false;
+      selectedOrgSphere = null;
+
+      if (activeVerdictAction) {
+        if (activeVerdictAction.id === 'descriptive') {
+          renderDescriptiveScreen();
+          return;
+        }
+        if (activeVerdictAction.id === 'operative') {
+          if (activeRulingPickerIndex !== null) {
+            renderOperativePicker(activeRulingPickerIndex);
+          } else {
+            renderOperativeScreen();
+          }
+          return;
+        }
+        titleEl.textContent = activeVerdictAction.label;
+        panelBody.innerHTML = '';
+        animatePanelBody();
+      } else {
+        renderVerdictMenu();
+      }
+      return;
+    }
+
+    addBtn.hidden = true;
     activeProceedingAction = null;
+    activeVerdictAction = null;
+    activeRulingPickerIndex = null;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
     titleEl.textContent = action.label;
@@ -1106,6 +1503,10 @@
       renderRequestExplanationForm();
     } else if (activeProceedingAction) {
       renderProceedingsMenu();
+    } else if (activeRulingPickerIndex !== null) {
+      renderOperativeScreen();
+    } else if (activeVerdictAction) {
+      renderVerdictMenu();
     } else if (activeLawsuitAction) {
       renderLawsuitMainMenu();
     }
@@ -1127,10 +1528,16 @@
       return;
     }
 
+    addBtn.hidden = true;
     activeLawsuitAction = null;
     activeProceedingAction = null;
+    activeVerdictAction = null;
+    activeRulingPickerIndex = null;
     isSelectingOrganization = false;
     selectedOrgSphere = null;
+    draftDescriptiveType = 'civil';
+    draftEstablishedText = '';
+    draftRulingItems = ['', '', ''];
     backBtn.hidden = true;
 
     if (isLawsuitsSection) {
@@ -1218,6 +1625,7 @@
     } else {
       titleEl.textContent = 'Акрапович #Форумный';
       backBtn.hidden = true;
+      addBtn.hidden = true;
       panelBody.hidden = true;
       setupScreen.hidden = false;
     }
