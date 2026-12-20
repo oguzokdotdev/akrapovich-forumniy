@@ -1,6 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Акрапович #Форумный",
+    "description": "Форумный хелпер для судейской коллегии штата Tucson",
     "version": "0.0.1",
     "action": {
         "default_popup": "popup/popup.html"
@@ -9,7 +10,8 @@
         "storage"
     ],
     "host_permissions": [
-        "https://forum.arizona-rp.com/*"
+        "https://forum.arizona-rp.com/*",
+        "https://api.github.com/*"
     ],
     "content_scripts": [
         {

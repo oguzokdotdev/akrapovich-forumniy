@@ -487,6 +487,16 @@
             <i class="md-icon">arrow_back</i>
           </button>
           <div class="panel-title" id="panelTitle">Акрапович #Форумный</div>
+          <button
+            type="button"
+            class="panel-update-btn"
+            id="panelUpdateBtn"
+            title="Доступно обновление"
+            aria-label="Доступно обновление"
+            hidden
+          >
+            <i class="md-icon" aria-hidden="true">notification_important</i>
+          </button>
         </div>
 
         <div class="panel-divider"></div>
@@ -513,6 +523,7 @@
   const stick = shadow.getElementById('akrapovichStick');
   const backBtn = shadow.getElementById('panelBackBtn');
   const titleEl = shadow.getElementById('panelTitle');
+  const updateBtn = shadow.getElementById('panelUpdateBtn');
   const panelBody = shadow.getElementById('panelBody');
   const setupScreen = shadow.getElementById('setupScreen');
   const rotator = shadow.getElementById('taskRotator');
@@ -523,6 +534,35 @@
     wrapper.addEventListener(eventType, (event) => {
       event.stopPropagation();
     });
+  });
+
+  const renderUpdateIndicator = (state) => {
+    const hasUpdate = state?.status === 'update_available' && Boolean(state.latestVersion);
+    updateBtn.hidden = !hasUpdate;
+    if (hasUpdate) {
+      const label = `Доступно обновление v${state.latestVersion}`;
+      updateBtn.title = label;
+      updateBtn.setAttribute('aria-label', label);
+    }
+  };
+
+  const maybeAutoCheckUpdates = () => {
+    chrome.runtime.sendMessage({ action: 'checkUpdates' }, (response) => {
+      if (chrome.runtime.lastError) return;
+      if (response?.state) {
+        renderUpdateIndicator(response.state);
+      }
+    });
+  };
+
+  updateBtn.addEventListener('click', () => {
+    chrome.runtime.sendMessage({ action: 'openSettingsAbout' });
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes.updateCheckCache) {
+      renderUpdateIndicator(changes.updateCheckCache.newValue);
+    }
   });
 
   let savedUserName = '';
@@ -1156,7 +1196,8 @@
         'userSignature',
         'userTimeZone',
         'stickBottom',
-        'panelOpen'
+        'panelOpen',
+        'updateCheckCache'
       ],
       resolve
     );
@@ -1166,6 +1207,8 @@
     savedUserNickName = result.userNickName || '';
     savedUserSignature = result.userSignature || '';
     savedUserTimeZone = result.userTimeZone || '';
+
+    renderUpdateIndicator(result.updateCheckCache);
 
     if (result.setupCompleted && result.userName) {
       savedUserName = result.userName;
@@ -1185,7 +1228,11 @@
       applyClampedBottom(16);
     }
 
-    wrapper.classList.toggle('is-open', Boolean(result.panelOpen));
+    const isOpen = Boolean(result.panelOpen);
+    wrapper.classList.toggle('is-open', isOpen);
+    if (isOpen) {
+      maybeAutoCheckUpdates();
+    }
 
     void wrapper.offsetWidth;
     wrapper.style.visibility = '';
@@ -1258,8 +1305,11 @@
       const willOpen = !wrapper.classList.contains('is-open');
       wrapper.classList.toggle('is-open', willOpen);
       chrome.storage.local.set({ panelOpen: willOpen });
-      if (willOpen && !panelBody.hidden) {
-        updatePanelContext(savedUserName);
+      if (willOpen) {
+        if (!panelBody.hidden) {
+          updatePanelContext(savedUserName);
+        }
+        maybeAutoCheckUpdates();
       }
     }
   };

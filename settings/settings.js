@@ -1,6 +1,10 @@
 const DEFAULT_ACCENT = '#6750a4';
 const DEFAULT_THEME = 'system';
 const SIDEBAR_STORAGE_KEY = 'sidebarCollapsed';
+const GITHUB_REPO = 'oguzokdotdev/akrapovich-forumniy';
+const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
+const UPDATE_CACHE_KEY = 'updateCheckCache';
 
 const settingsLayout = document.getElementById('settingsLayout');
 const brandLogoButton = document.getElementById('brandLogoButton');
@@ -10,7 +14,8 @@ const navItems = Array.from(document.querySelectorAll('.nav-item[data-section]')
 const sections = {
   profile: document.getElementById('profileSection'),
   customization: document.getElementById('customizationSection'),
-  quickReplies: document.getElementById('quickRepliesSection')
+  quickReplies: document.getElementById('quickRepliesSection'),
+  about: document.getElementById('aboutSection')
 };
 
 // Профиль
@@ -35,10 +40,163 @@ const selectedColorDot = document.getElementById('selectedColorDot');
 const selectedColorName = document.getElementById('selectedColorName');
 const selectedColorHex = document.getElementById('selectedColorHex');
 
+// О расширении
+const aboutVersionBadge = document.getElementById('aboutVersionBadge');
+const updateStatusTitle = document.getElementById('updateStatusTitle');
+const updateStatusDesc = document.getElementById('updateStatusDesc');
+const checkUpdateButton = document.getElementById('checkUpdateButton');
+const downloadUpdateLink = document.getElementById('downloadUpdateLink');
+
 // Тост
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
 let toastTimer = null;
+
+function getCurrentVersion() {
+  if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
+    return chrome.runtime.getManifest().version || '0.1.0';
+  }
+  return '0.1.0';
+}
+
+function normalizeVersion(raw) {
+  return String(raw || '').trim().replace(/^v/i, '');
+}
+
+function compareVersions(a, b) {
+  const partsA = normalizeVersion(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const partsB = normalizeVersion(b).split('.').map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(partsA.length, partsB.length);
+
+  for (let i = 0; i < len; i += 1) {
+    const valA = partsA[i] || 0;
+    const valB = partsB[i] || 0;
+    if (valA > valB) return 1;
+    if (valA < valB) return -1;
+  }
+  return 0;
+}
+
+function formatCheckTime(timestamp) {
+  try {
+    return new Intl.DateTimeFormat('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date(timestamp));
+  } catch {
+    return '';
+  }
+}
+
+function renderUpdateState(state) {
+  const currentVersion = getCurrentVersion();
+  if (aboutVersionBadge) {
+    aboutVersionBadge.textContent = `v${currentVersion}`;
+  }
+  if (!state) return;
+
+  const timeSuffix = state.checkedAt ? ` · ${formatCheckTime(state.checkedAt)}` : '';
+
+  if (state.status === 'update_available' && state.latestVersion) {
+    updateStatusTitle.textContent = `Доступно обновление v${normalizeVersion(state.latestVersion)}`;
+    updateStatusDesc.textContent = `Установлена v${currentVersion}${timeSuffix}`;
+    downloadUpdateLink.href = state.releaseUrl || RELEASES_PAGE_URL;
+    downloadUpdateLink.hidden = false;
+    return;
+  }
+
+  downloadUpdateLink.hidden = true;
+
+  if (state.status === 'up_to_date') {
+    updateStatusTitle.textContent = 'Установлена последняя версия';
+    updateStatusDesc.textContent = `Актуальная сборка v${currentVersion}${timeSuffix}`;
+    return;
+  }
+
+  if (state.status === 'no_releases') {
+    updateStatusTitle.textContent = 'Релизы не найдены';
+    updateStatusDesc.textContent = `На GitHub пока нет опубликованных релизов${timeSuffix}`;
+    return;
+  }
+
+  if (state.status === 'rate_limited') {
+    updateStatusTitle.textContent = 'Слишком много запросов';
+    updateStatusDesc.textContent = 'Превышен лимит GitHub API — попробуй чуть позже';
+    return;
+  }
+
+  if (state.status === 'error') {
+    updateStatusTitle.textContent = 'Не удалось проверить';
+    updateStatusDesc.textContent = 'Проверь соединение с интернетом и попробуй снова';
+  }
+}
+
+async function checkForUpdates() {
+  if (!checkUpdateButton) return;
+  checkUpdateButton.disabled = true;
+  checkUpdateButton.classList.add('is-checking');
+
+  const currentVersion = getCurrentVersion();
+  let state = {
+    checkedAt: Date.now(),
+    status: 'error',
+    latestVersion: '',
+    releaseUrl: RELEASES_PAGE_URL
+  };
+
+  try {
+    const response = await fetch(RELEASES_API_URL, {
+      headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+
+    if (response.status === 404) {
+      state.status = 'no_releases';
+    } else if (response.status === 403 || response.status === 429) {
+      state.status = 'rate_limited';
+    } else if (!response.ok) {
+      state.status = 'error';
+    } else {
+      const data = await response.json();
+      const latestVersion = normalizeVersion(data.tag_name);
+      state.latestVersion = latestVersion;
+      state.releaseUrl = data.html_url || RELEASES_PAGE_URL;
+
+      if (latestVersion && compareVersions(latestVersion, currentVersion) > 0) {
+        state.status = 'update_available';
+      } else {
+        state.status = 'up_to_date';
+      }
+    }
+  } catch {
+    state.status = 'error';
+  } finally {
+    checkUpdateButton.disabled = false;
+    checkUpdateButton.classList.remove('is-checking');
+  }
+
+  renderUpdateState(state);
+
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.set({ [UPDATE_CACHE_KEY]: state });
+  }
+
+  if (state.status === 'update_available') {
+    showToast(`Найдено обновление v${state.latestVersion}`);
+  } else if (state.status === 'up_to_date') {
+    showToast('Обновлений нет');
+  } else if (state.status === 'no_releases') {
+    showToast('Релизов на GitHub пока нет');
+  } else if (state.status === 'rate_limited') {
+    showToast('Превышен лимит GitHub API');
+  } else {
+    showToast('Не удалось проверить обновления');
+  }
+}
+
+checkUpdateButton?.addEventListener('click', checkForUpdates);
 
 function getSystemTimeZone() {
   try {
@@ -110,8 +268,9 @@ let savedTheme = {
 let currentTheme = DEFAULT_THEME;
 let currentAccent = DEFAULT_ACCENT;
 
-// Первоначальное заполнение всех часовых поясов
+// Первоначальное заполнение часовых поясов и версии
 populateTimeZones(savedProfile.userTimeZone);
+renderUpdateState(null);
 
 // Сворачивание боковой панели
 function setSidebarCollapsed(collapsed) {
@@ -307,7 +466,15 @@ function fillProfileForm(data) {
 
 if (typeof chrome !== 'undefined' && chrome.storage?.local) {
   chrome.storage.local.get(
-    ['userName', 'userNickName', 'userSignature', 'userTimeZone', 'themeMode', 'accentColor'],
+    [
+      'userName',
+      'userNickName',
+      'userSignature',
+      'userTimeZone',
+      'themeMode',
+      'accentColor',
+      UPDATE_CACHE_KEY
+    ],
     (result) => {
       if (chrome.runtime.lastError) {
         console.error('Не удалось загрузить настройки:', chrome.runtime.lastError);
@@ -329,6 +496,10 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       };
       applyTheme(savedTheme.themeMode);
       applyAccent(savedTheme.accentColor);
+
+      if (result[UPDATE_CACHE_KEY]) {
+        renderUpdateState(result[UPDATE_CACHE_KEY]);
+      }
     }
   );
 } else {

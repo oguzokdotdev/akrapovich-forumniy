@@ -68,6 +68,16 @@
           <i class="material-icon">quickreply</i>
           <span class="nav-label">Быстрые ответы</span>
         </a>
+
+        <a
+          class="nav-item"
+          href="#about"
+          data-section="about"
+          title="О расширении"
+        >
+          <i class="material-icon">info</i>
+          <span class="nav-label">О расширении</span>
+        </a>
       </div>
     </div>
 
@@ -97,7 +107,7 @@
                   value="Лёша"
                   autocomplete="given-name"
                 >
-                <span class="m3-field-hint">Отображается в приветствиях</span>
+                <span class="m3-field-hint">Используется в приветствиях</span>
               </div>
 
               <!-- userNickName -->
@@ -147,7 +157,7 @@
                     <i class="material-icon" aria-hidden="true">sync</i>
                   </button>
                 </div>
-                <span class="m3-field-hint">Определяем дату и время для удобной работы</span>
+                <span class="m3-field-hint">Нужен для обеспечения удобной работы</span>
               </div>
             </div>
 
@@ -380,6 +390,92 @@
             <div class="card-lock-overlay" aria-hidden="true">
               <i class="material-icon">lock_clock</i>
               <span class="card-lock-label">В разработке</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Раздел 4: О расширении -->
+        <section id="aboutSection" class="settings-section" aria-labelledby="aboutHeading" hidden>
+          <div class="section-header">
+            <h1 id="aboutHeading" class="section-title">О расширении</h1>
+            <p class="section-description">
+              Информация о версии, проверка обновлений и ссылки на репозиторий.
+            </p>
+          </div>
+
+          <div class="settings-card">
+            <div class="about-hero">
+              <span class="about-logo" aria-hidden="true">А</span>
+              <div class="about-hero-text">
+                <div class="about-name">Акрапович #Форумный</div>
+                <div class="about-subtitle">Хелпер для судейской коллегии штата Tucson</div>
+              </div>
+              <span id="aboutVersionBadge" class="about-version-badge">v0.1.0</span>
+            </div>
+
+            <div class="card-divider" aria-hidden="true"></div>
+
+            <div class="about-update-row">
+              <div class="about-update-info">
+                <div id="updateStatusTitle" class="about-update-title">Обновления</div>
+                <div id="updateStatusDesc" class="about-update-desc">
+                  Проверяется по последнему релизу на GitHub
+                </div>
+              </div>
+
+              <div class="about-update-actions">
+                <a
+                  id="downloadUpdateLink"
+                  class="m3-button m3-button-filled"
+                  href="https://github.com/oguzokdotdev/akrapovich-forumniy/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                >
+                  <i class="material-icon" aria-hidden="true">open_in_new</i>
+                  <span>Открыть релиз</span>
+                </a>
+                <button
+                  id="checkUpdateButton"
+                  class="m3-button m3-button-tonal"
+                  type="button"
+                >
+                  <i class="material-icon" aria-hidden="true">update</i>
+                  <span>Проверить</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-divider" aria-hidden="true"></div>
+
+            <div class="about-links">
+              <a
+                class="about-link-chip"
+                href="https://github.com/oguzokdotdev/akrapovich-forumniy/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="material-icon" aria-hidden="true">code</i>
+                <span>GitHub</span>
+              </a>
+              <a
+                class="about-link-chip"
+                href="https://github.com/oguzokdotdev/akrapovich-forumniy/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="material-icon" aria-hidden="true">new_releases</i>
+                <span>Релизы</span>
+              </a>
+              <a
+                class="about-link-chip"
+                href="https://github.com/oguzokdotdev/akrapovich-forumniy/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="material-icon" aria-hidden="true">bug_report</i>
+                <span>Сообщить о баге</span>
+              </a>
             </div>
           </div>
         </section>
