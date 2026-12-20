@@ -15,6 +15,7 @@ const rotator = document.getElementById('taskRotator');
 const startButton = document.getElementById('startButton');
 const githubButton = document.getElementById('githubButton');
 const settingsButton = document.getElementById('settingsButton');
+const telegramButton = document.getElementById('telegramButton');
 const lawsuitsButton = document.getElementById('lawsuitsButton');
 const myLawsuitsButton = document.getElementById('myLawsuitsButton');
 const penaltiesButton = document.getElementById('penaltiesButton');
@@ -23,6 +24,7 @@ const greeting = document.getElementById('greeting');
 
 const LAWSUITS_FORUM_URL = 'https://forum.arizona-rp.com/forums/3395/';
 const GITHUB_URL = 'https://github.com/oguzokdotdev/akrapovich-forumniy/';
+const TELEGRAM_URL = 'https://t.me/akrapovich_forumniy';
 
 
 function showWelcomeScreen() {
@@ -98,6 +100,11 @@ lawsuitsButton.addEventListener('click', () => {
 // Кнопка "GitHub"
 githubButton.addEventListener('click', () => {
   chrome.tabs.create({ url: GITHUB_URL });
+});
+
+// Кнопка "Telegram"
+telegramButton.addEventListener('click', () => {
+  chrome.tabs.create({ url: TELEGRAM_URL });
 });
 
 // Заглушки для остальных кнопок главного меню
