@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Настройки — Акрапович #Форумный</title>
+  <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="../libs/beer.min.js"></script>
+</head>
+<body class="settings-page">
+  <div id="settingsLayout" class="settings-layout">
+    <!-- Боковая панель -->
+    <div class="sidebar" role="navigation" aria-label="Разделы настроек">
+      <div class="brand">
+        <button
+          id="brandLogoButton"
+          class="brand-logo"
+          type="button"
+          aria-label="Открыть боковую панель"
+        >
+          <span class="logo-glyph" aria-hidden="true">А</span>
+          <i class="material-icon logo-open-icon" aria-hidden="true">left_panel_open</i>
+          <span class="panel-tooltip" role="tooltip">Открыть боковую панель</span>
+        </button>
+
+        <span class="brand-title">Настройки</span>
+
+        <button
+          id="collapseSidebarButton"
+          class="sidebar-toggle"
+          type="button"
+          aria-label="Закрыть боковую панель"
+        >
+          <i class="material-icon" aria-hidden="true">left_panel_close</i>
+          <span class="panel-tooltip" role="tooltip">Закрыть боковую панель</span>
+        </button>
+      </div>
+
+      <div class="nav-list">
+        <a
+          class="nav-item active"
+          href="#profile"
+          data-section="profile"
+          title="Личная информация"
+          aria-current="page"
+        >
+          <i class="material-icon">account_circle</i>
+          <span class="nav-label">Личная информация</span>
+        </a>
+
+        <a
+          class="nav-item"
+          href="#customization"
+          data-section="customization"
+          title="Кастомизация"
+        >
+          <i class="material-icon">palette</i>
+          <span class="nav-label">Кастомизация</span>
+        </a>
+
+        <a
+          class="nav-item"
+          href="#quickReplies"
+          data-section="quickReplies"
+          title="Быстрые ответы"
+        >
+          <i class="material-icon">quickreply</i>
+          <span class="nav-label">Быстрые ответы</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="content">
+      <div class="content-inner">
+        <!-- Раздел 1: Личная информация -->
+        <section id="profileSection" class="settings-section" aria-labelledby="profileHeading">
+          <div class="section-header">
+            <h1 id="profileHeading" class="section-title">Личная информация</h1>
+            <p class="section-description">
+              Эти данные используются для персонализации интерфейсов хелпера.
+            </p>
+          </div>
+
+          <form id="profileForm" class="settings-card" novalidate>
+            <div class="fields-grid">
+              <!-- userName -->
+              <div class="m3-field">
+                <label class="m3-field-label" for="userName">Имя</label>
+                <input
+                  id="userName"
+                  name="userName"
+                  class="m3-input"
+                  type="text"
+                  placeholder="Например, Лёша"
+                  value="Лёша"
+                  autocomplete="given-name"
+                >
+                <span class="m3-field-hint">Отображается в приветствиях</span>
+              </div>
+
+              <!-- userNickName -->
+              <div class="m3-field">
+                <label class="m3-field-label" for="userNickName">Игровой никнейм</label>
+                <input
+                  id="userNickName"
+                  name="userNickName"
+                  class="m3-input"
+                  type="text"
+                  placeholder="Например, Padre Washington"
+                  value="Padre Washington"
+                  autocomplete="username"
+                >
+                <span class="m3-field-hint">Имя судьи в шаблонах</span>
+              </div>
+
+              <!-- userSignature -->
+              <div class="m3-field">
+                <label class="m3-field-label" for="userSignature">Подпись</label>
+                <input
+                  id="userSignature"
+                  name="userSignature"
+                  class="m3-input"
+                  type="text"
+                  placeholder="Например, WA.DC"
+                  value="WA.DC"
+                >
+                <span class="m3-field-hint">Подпись судьи в шаблонах</span>
+              </div>
+
+              <!-- userTimeZone -->
+              <div class="m3-field">
+                <label class="m3-field-label" for="userTimeZone">Часовой пояс</label>
+                <div class="timezone-control-row">
+                  <div class="m3-select-wrap">
+                    <select id="userTimeZone" name="userTimeZone" class="m3-select"></select>
+                    <i class="material-icon m3-select-arrow" aria-hidden="true">expand_more</i>
+                  </div>
+                  <button
+                    id="syncTimeZoneButton"
+                    class="tz-sync-button"
+                    type="button"
+                    title="Синхронизировать с системным часовым поясом"
+                    aria-label="Синхронизировать часовой пояс"
+                  >
+                    <i class="material-icon" aria-hidden="true">sync</i>
+                  </button>
+                </div>
+                <span class="m3-field-hint">Определяем дату и время для удобной работы</span>
+              </div>
+            </div>
+
+            <div class="card-divider" aria-hidden="true"></div>
+
+            <div class="card-actions">
+              <button id="resetButton" class="m3-button m3-button-text" type="button">
+                Отменить
+              </button>
+              <button id="saveButton" class="m3-button m3-button-filled" type="submit">
+                <i class="material-icon" aria-hidden="true">check</i>
+                <span>Сохранить</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Раздел 2: Кастомизация -->
+        <section id="customizationSection" class="settings-section" aria-labelledby="customizationHeading" hidden>
+          <div class="section-header">
+            <h1 id="customizationHeading" class="section-title">Кастомизация</h1>
+            <p class="section-description">
+              Выбери тему и акцентный цвет для оформления интерфейса расширения.
+            </p>
+          </div>
+
+          <form id="customizationForm" class="settings-card is-locked" aria-disabled="true" novalidate>
+            <div class="locked-content" inert>
+              <!-- Тема оформления -->
+              <div class="custom-block">
+                <div class="custom-block-head">
+                  <span class="custom-block-title">Тема оформления</span>
+                  <span class="custom-block-subtitle">Подстраивается под систему или фиксируется вручную</span>
+                </div>
+
+                <div class="theme-segmented" role="radiogroup" aria-label="Тема оформления">
+                  <button class="theme-option active" type="button" data-theme="system" role="radio" aria-checked="true">
+                    <i class="material-icon" aria-hidden="true">contrast</i>
+                    <span>Системная</span>
+                  </button>
+                  <button class="theme-option" type="button" data-theme="light" role="radio" aria-checked="false">
+                    <i class="material-icon" aria-hidden="true">light_mode</i>
+                    <span>Светлая</span>
+                  </button>
+                  <button class="theme-option" type="button" data-theme="dark" role="radio" aria-checked="false">
+                    <i class="material-icon" aria-hidden="true">dark_mode</i>
+                    <span>Тёмная</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-divider" aria-hidden="true"></div>
+
+              <!-- Акцентный цвет (палитра BeerCSS / Material) -->
+              <div class="custom-block">
+                <div class="custom-block-head color-head">
+                  <div>
+                    <span class="custom-block-title">Акцентный цвет</span>
+                    <span class="custom-block-subtitle">Применяется к кнопкам, выделению и иконкам</span>
+                  </div>
+                  <span id="selectedColorBadge" class="color-badge">
+                    <span id="selectedColorDot" class="color-badge-dot"></span>
+                    <span id="selectedColorName">Фиолетовый</span>
+                    <span id="selectedColorHex" class="color-badge-hex">#6750A4</span>
+                  </span>
+                </div>
+
+                <div id="colorPalette" class="color-palette" role="radiogroup" aria-label="Палитра акцентных цветов">
+                  <button class="color-swatch active" type="button" data-color="#6750a4" data-name="Фиолетовый" style="--swatch: #6750a4" aria-label="Фиолетовый" aria-checked="true"></button>
+                  <button class="color-swatch" type="button" data-color="#f44336" data-name="Красный" style="--swatch: #f44336" aria-label="Красный" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#e91e63" data-name="Розовый" style="--swatch: #e91e63" aria-label="Розовый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#9c27b0" data-name="Пурпурный" style="--swatch: #9c27b0" aria-label="Пурпурный" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#673ab7" data-name="Тёмно-фиолетовый" style="--swatch: #673ab7" aria-label="Тёмно-фиолетовый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#3f51b5" data-name="Индиго" style="--swatch: #3f51b5" aria-label="Индиго" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#2196f3" data-name="Синий" style="--swatch: #2196f3" aria-label="Синий" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#03a9f4" data-name="Голубой" style="--swatch: #03a9f4" aria-label="Голубой" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#00bcd4" data-name="Бирюзовый" style="--swatch: #00bcd4" aria-label="Бирюзовый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#009688" data-name="Морской" style="--swatch: #009688" aria-label="Морской" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#4caf50" data-name="Зелёный" style="--swatch: #4caf50" aria-label="Зелёный" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#8bc34a" data-name="Салатовый" style="--swatch: #8bc34a" aria-label="Салатовый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#cddc39" data-name="Лаймовый" style="--swatch: #cddc39" aria-label="Лаймовый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#ffeb3b" data-name="Жёлтый" style="--swatch: #ffeb3b" aria-label="Жёлтый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#ffc107" data-name="Янтарный" style="--swatch: #ffc107" aria-label="Янтарный" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#ff9800" data-name="Оранжевый" style="--swatch: #ff9800" aria-label="Оранжевый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#ff5722" data-name="Коралловый" style="--swatch: #ff5722" aria-label="Коралловый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#795548" data-name="Коричневый" style="--swatch: #795548" aria-label="Коричневый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#9e9e9e" data-name="Серый" style="--swatch: #9e9e9e" aria-label="Серый" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#607d8b" data-name="Серо-синий" style="--swatch: #607d8b" aria-label="Серо-синий" aria-checked="false"></button>
+                  <button class="color-swatch" type="button" data-color="#1c1b1f" data-name="Графитовый" style="--swatch: #1c1b1f" aria-label="Графитовый" aria-checked="false"></button>
+                  <button class="color-swatch color-swatch-light" type="button" data-color="#ffffff" data-name="Белый" style="--swatch: #ffffff" aria-label="Белый" aria-checked="false"></button>
+                </div>
+
+                <!-- Свой цвет -->
+                <div class="custom-color-row">
+                  <label class="custom-color-picker" for="customColorInput">
+                    <i class="material-icon" aria-hidden="true">colorize</i>
+                    <span>Выбрать свой цвет</span>
+                    <input id="customColorInput" type="color" value="#6750a4" aria-label="Выбрать произвольный цвет">
+                  </label>
+
+                  <div class="hex-input-wrap">
+                    <span class="hex-prefix">#</span>
+                    <input
+                      id="customColorHex"
+                      class="hex-input"
+                      type="text"
+                      value="6750A4"
+                      maxlength="6"
+                      spellcheck="false"
+                      aria-label="HEX-код цвета"
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Мини-предпросмотр -->
+              <div class="preview-strip" aria-label="Предпросмотр акцента">
+                <span class="preview-label">Предпросмотр</span>
+                <div class="preview-items">
+                  <span class="preview-badge">
+                    <i class="material-icon" aria-hidden="true">gavel</i>
+                  </span>
+                  <span class="preview-chip">Активный пункт</span>
+                  <span class="preview-button">Кнопка</span>
+                </div>
+              </div>
+
+              <div class="card-divider" aria-hidden="true"></div>
+
+              <div class="card-actions">
+                <button id="resetThemeButton" class="m3-button m3-button-text" type="button">
+                  Сбросить
+                </button>
+                <button id="saveThemeButton" class="m3-button m3-button-filled" type="submit">
+                  <i class="material-icon" aria-hidden="true">check</i>
+                  <span>Сохранить</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-lock-overlay" aria-hidden="true">
+              <i class="material-icon">lock_clock</i>
+              <span class="card-lock-label">В разработке</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Раздел 3: Быстрые ответы -->
+        <section id="quickRepliesSection" class="settings-section" aria-labelledby="quickRepliesHeading" hidden>
+          <div class="section-header">
+            <h1 id="quickRepliesHeading" class="section-title">Быстрые ответы</h1>
+            <p class="section-description">
+              Управление шаблонами и заготовками ответов для форума.
+            </p>
+          </div>
+
+          <div class="settings-card is-locked" aria-disabled="true">
+            <div class="locked-content" inert>
+              <div class="custom-block">
+                <div class="custom-block-head">
+                  <span class="custom-block-title">Шаблон ответа</span>
+                  <span class="custom-block-subtitle">Выбери заготовку для редактирования BB-кода</span>
+                </div>
+
+                <div class="theme-segmented" role="tablist" aria-label="Шаблоны ответов">
+                  <button class="theme-option active" type="button" role="tab" aria-selected="true">
+                    <i class="material-icon" aria-hidden="true">cases</i>
+                    <span>Взять в работу</span>
+                  </button>
+                  <button class="theme-option" type="button" role="tab" aria-selected="false">
+                    <i class="material-icon" aria-hidden="true">photo_camera</i>
+                    <span>Пояснения</span>
+                  </button>
+                  <button class="theme-option" type="button" role="tab" aria-selected="false">
+                    <i class="material-icon" aria-hidden="true">groups</i>
+                    <span>Заседание</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-divider" aria-hidden="true"></div>
+
+              <div class="custom-block">
+                <div class="m3-field">
+                  <label class="m3-field-label" for="templateHeaderPreview">Шапка (HEADER)</label>
+                  <input
+                    id="templateHeaderPreview"
+                    class="m3-input"
+                    type="text"
+                    value="[CENTER][IMG width=&quot;274px&quot;]https://i.imgur.com/y77Cwct.png[/IMG][/CENTER]"
+                    readonly
+                  >
+                </div>
+
+                <div class="m3-field">
+                  <label class="m3-field-label" for="templateBodyPreview">BB-код шаблона</label>
+                  <textarea
+                    id="templateBodyPreview"
+                    class="m3-input"
+                    style="height: 132px; padding: 14px 16px; resize: none;"
+                    readonly
+                  >[CENTER][FONT=courier new]Доброго времени суток.
+Принялся рассматривать дело №{{lawsuitNumber}}, ожидайте ответа в течение {{responseHours}} часов.[/FONT][/CENTER]
+[RIGHT][FONT=courier new]{{date}}
+Подпись: {{userSignature}}[/FONT][/RIGHT]</textarea>
+                </div>
+
+                <div class="preview-items">
+                  <span class="preview-chip">{{lawsuitNumber}}</span>
+                  <span class="preview-chip">{{date}}</span>
+                  <span class="preview-chip">{{responseHours}}</span>
+                  <span class="preview-chip">{{userNickName}}</span>
+                  <span class="preview-chip">{{userSignature}}</span>
+                </div>
+              </div>
+
+              <div class="card-divider" aria-hidden="true"></div>
+
+              <div class="card-actions">
+                <button class="m3-button m3-button-text" type="button">
+                  Сбросить
+                </button>
+                <button class="m3-button m3-button-filled" type="button">
+                  <i class="material-icon" aria-hidden="true">check</i>
+                  <span>Сохранить</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-lock-overlay" aria-hidden="true">
+              <i class="material-icon">lock_clock</i>
+              <span class="card-lock-label">В разработке</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Компактное уведомление о сохранении -->
+  <div id="toast" class="m3-toast" role="status" aria-live="polite" hidden>
+    <i class="material-icon" aria-hidden="true">check_circle</i>
+    <span id="toastText">Сохранено</span>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
