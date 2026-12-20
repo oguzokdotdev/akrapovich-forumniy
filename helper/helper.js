@@ -151,6 +151,18 @@
       .trim();
   };
 
+  const isValidDate = (value) => {
+    const match = String(value || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!match) return false;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  };
+
+  const isValidTime = (value) => /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(value || '').trim());
+
   const resolveTimeZone = (timeZone) => {
     if (timeZone) {
       try {
@@ -418,7 +430,7 @@
   const extractLawsuitParticipants = () => {
     const firstPostBody = document.querySelector('.message--post .bbWrapper');
     if (!firstPostBody) {
-      return { plaintiff: '', defendant: '' };
+      return { plaintiff: '', defendant: '', filingDate: '' };
     }
 
     const text = firstPostBody.innerText || firstPostBody.textContent || '';
@@ -427,10 +439,12 @@
       /Я,\s*граждан(?:ин|ка)\s+штата\s+Туксон,?\s+(.+?),\s*подаю\s+исковое\s+заявление\s+на\s+граждан(?:ина|ку)\s+штата\s+Туксон\s*[-–—]\s*([^.\n\r]+)/i
     );
     const accusedMatch = text.match(/Имя\s+Фамилия\s+обвиняемого\s*:\s*([^\n\r]+)/i);
+    const dateMatch = text.match(/Дата\s*:\s*(\d{1,2}\.\d{1,2}\.\d{2,4})/i);
 
     const plaintiff = headerMatch ? formatRpName(headerMatch[1]) : '';
     const headerDefendant = headerMatch ? formatRpName(headerMatch[2]) : '';
     const accusedDefendant = accusedMatch ? formatRpName(accusedMatch[1]) : '';
+    const filingDate = dateMatch ? dateMatch[1] : '';
 
     let defendant = '';
     if (headerDefendant && accusedDefendant) {
@@ -440,7 +454,7 @@
       defendant = headerDefendant || accusedDefendant;
     }
 
-    return { plaintiff, defendant };
+    return { plaintiff, defendant, filingDate };
   };
 
   const host = document.createElement('div');
@@ -503,6 +517,14 @@
   const setupScreen = shadow.getElementById('setupScreen');
   const rotator = shadow.getElementById('taskRotator');
 
+  // Блокируем всплытие нажатий клавиш за пределы Shadow DOM,
+  // чтобы XenForo не перехватывал их как глобальные горячие клавиши
+  ['keydown', 'keyup', 'keypress'].forEach((eventType) => {
+    wrapper.addEventListener(eventType, (event) => {
+      event.stopPropagation();
+    });
+  });
+
   let savedUserName = '';
   let savedUserNickName = '';
   let savedUserSignature = '';
@@ -511,7 +533,7 @@
   let activeProceedingAction = null;
   let isSelectingOrganization = false;
   let selectedOrgSphere = null;
-  let lawsuitParticipants = { plaintiff: '', defendant: '' };
+  let lawsuitParticipants = { plaintiff: '', defendant: '', filingDate: '' };
   let draftDefendantName = '';
   let selectedOrganization = null;
 
@@ -770,6 +792,136 @@
     animatePanelBody();
   };
 
+  const renderScheduleHearingForm = () => {
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Назначить судебное заседание';
+
+    panelBody.innerHTML = `
+      <form class="akra-form" id="scheduleHearingForm" autocomplete="off">
+        <div class="md-field-row">
+          <div class="md-field">
+            <input
+              type="text"
+              id="hearingDate"
+              name="hearingDate"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder=" "
+            >
+            <label for="hearingDate">Дата</label>
+          </div>
+          <div class="md-field">
+            <input
+              type="text"
+              id="hearingTime"
+              name="hearingTime"
+              inputmode="numeric"
+              maxlength="5"
+              placeholder=" "
+            >
+            <label for="hearingTime">Время</label>
+          </div>
+        </div>
+
+        <div class="md-field-row akra-form-section-gap">
+          <div class="md-field">
+            <input
+              type="text"
+              id="hearingPlaintiff"
+              name="plaintiffName"
+              placeholder=" "
+              value="${escapeAttr(lawsuitParticipants.plaintiff)}"
+            >
+            <label for="hearingPlaintiff">Истец</label>
+          </div>
+          <div class="md-field">
+            <input
+              type="text"
+              id="hearingDefendant"
+              name="defendantName"
+              placeholder=" "
+              value="${escapeAttr(lawsuitParticipants.defendant)}"
+            >
+            <label for="hearingDefendant">Ответчик</label>
+          </div>
+        </div>
+
+        <div class="md-field-row">
+          <div class="md-field">
+            <input type="text" id="hearingProsLawyer" name="prosecutionLawyer" placeholder=" ">
+            <label for="hearingProsLawyer">Адвокат обвинения</label>
+          </div>
+          <div class="md-field">
+            <input type="text" id="hearingDefLawyer" name="defenseLawyer" placeholder=" ">
+            <label for="hearingDefLawyer">Адвокат защиты</label>
+          </div>
+        </div>
+
+        <button type="submit" class="akra-submit-btn" id="hearingSubmitBtn">
+          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </form>
+    `;
+
+    const form = panelBody.querySelector('#scheduleHearingForm');
+    const submitBtn = form.querySelector('#hearingSubmitBtn');
+    const dateField = form.hearingDate.closest('.md-field');
+    const timeField = form.hearingTime.closest('.md-field');
+
+    form.hearingDate.addEventListener('input', () => {
+      dateField.classList.remove('is-invalid');
+    });
+
+    form.hearingTime.addEventListener('input', () => {
+      timeField.classList.remove('is-invalid');
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const dateVal = form.hearingDate.value.trim();
+      const timeVal = form.hearingTime.value.trim();
+      const dateOk = isValidDate(dateVal);
+      const timeOk = isValidTime(timeVal);
+
+      dateField.classList.toggle('is-invalid', !dateOk);
+      timeField.classList.toggle('is-invalid', !timeOk);
+
+      if (!dateOk) {
+        form.hearingDate.focus();
+        return;
+      }
+      if (!timeOk) {
+        form.hearingTime.focus();
+        return;
+      }
+
+      handleTemplateSubmit(submitBtn, () => {
+        const templates = globalThis.AkrapovichTemplates;
+        if (!templates?.buildScheduleHearing) return null;
+
+        return templates.buildScheduleHearing({
+          lawsuitNumber: extractLawsuitNumber(),
+          filingDate: lawsuitParticipants.filingDate,
+          hearingDate: dateVal,
+          hearingTime: timeVal,
+          plaintiffName: form.plaintiffName.value.trim(),
+          defendantName: form.defendantName.value.trim(),
+          prosecutionLawyer: form.prosecutionLawyer.value.trim(),
+          defenseLawyer: form.defenseLawyer.value.trim(),
+          todayDate: getTodayFormattedDate(savedUserTimeZone),
+          userNickName: savedUserNickName,
+          userSignature: savedUserSignature
+        });
+      });
+    });
+
+    animatePanelBody();
+  };
+
   const renderLawsuitMainMenu = () => {
     activeLawsuitAction = null;
     activeProceedingAction = null;
@@ -838,10 +990,16 @@
         if (!subAction) return;
 
         activeProceedingAction = subAction;
+        lawsuitParticipants = extractLawsuitParticipants();
+
         if (subAction.id === 'request_explanation') {
-          lawsuitParticipants = extractLawsuitParticipants();
           draftDefendantName = lawsuitParticipants.defendant;
           renderRequestExplanationForm();
+          return;
+        }
+
+        if (subAction.id === 'schedule_hearing') {
+          renderScheduleHearingForm();
           return;
         }
 
@@ -878,6 +1036,10 @@
           } else {
             renderRequestExplanationForm();
           }
+          return;
+        }
+        if (activeProceedingAction.id === 'schedule_hearing') {
+          renderScheduleHearingForm();
           return;
         }
         titleEl.textContent = activeProceedingAction.label;

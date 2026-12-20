@@ -748,6 +748,16 @@
   padding-top: 6px;
 }
 
+.md-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.akra-form-section-gap {
+  margin-top: 10px;
+}
+
 .md-field {
   position: relative;
   width: 100%;
@@ -783,6 +793,13 @@
   box-shadow: inset 0 0 0 1px #d0bcff;
 }
 
+.md-field.is-invalid input,
+.md-field.is-invalid input:hover,
+.md-field.is-invalid input:focus {
+  border-color: #f2b8b5;
+  box-shadow: inset 0 0 0 1px #f2b8b5;
+}
+
 .akrapovich-wrapper.light .md-field input {
   border-color: #79747e;
   color: #1d1b20;
@@ -795,6 +812,13 @@
 .akrapovich-wrapper.light .md-field input:focus {
   border-color: #6750a4;
   box-shadow: inset 0 0 0 1px #6750a4;
+}
+
+.akrapovich-wrapper.light .md-field.is-invalid input,
+.akrapovich-wrapper.light .md-field.is-invalid input:hover,
+.akrapovich-wrapper.light .md-field.is-invalid input:focus {
+  border-color: #b3261e;
+  box-shadow: inset 0 0 0 1px #b3261e;
 }
 
 .md-field label {
@@ -833,8 +857,18 @@
   color: #d0bcff;
 }
 
+.md-field.is-invalid label,
+.md-field.is-invalid input:focus + label {
+  color: #f2b8b5;
+}
+
 .akrapovich-wrapper.light .md-field input:focus + label {
   color: #6750a4;
+}
+
+.akrapovich-wrapper.light .md-field.is-invalid label,
+.akrapovich-wrapper.light .md-field.is-invalid input:focus + label {
+  color: #b3261e;
 }
 
 /* MD3-свитчер срока на ответ (12 часов / 24 часа) */

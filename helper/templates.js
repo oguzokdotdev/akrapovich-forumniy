@@ -72,9 +72,58 @@ From - [I]${org}, ${defendant}[/I].
 [/SPOILER][/FONT][/CENTER]`;
   };
 
+  const buildScheduleHearing = ({
+    lawsuitNumber = '',
+    filingDate = '',
+    hearingDate = '',
+    hearingTime = '',
+    plaintiffName = '',
+    defendantName = '',
+    prosecutionLawyer = '',
+    defenseLawyer = '',
+    todayDate = '',
+    userNickName = '',
+    userSignature = ''
+  }) => {
+    const nick = userNickName || 'Nick_Name';
+    const judgeRpName = formatRpName(nick) || 'Nick Name';
+    const plaintiff = formatRpName(plaintiffName) || 'Nick Name';
+    const defendant = formatRpName(defendantName) || 'Nick Name';
+    const prosLawyer = formatRpName(prosecutionLawyer);
+    const defLawyer = formatRpName(defenseLawyer);
+    const signature = userSignature || '';
+
+    const prosLine = prosLawyer
+      ? `${prosLawyer} - адвокат стороны обвинения;`
+      : 'Адвокат стороны обвинения - отсутствует;';
+    const defLine = defLawyer
+      ? `${defLawyer} - адвокат стороны защиты.`
+      : 'Адвокат стороны защиты - отсутствует.';
+
+    return `${HEADER}
+[RIGHT][FONT=courier new]Судейская коллегия штата Tucson
+Судья ${nick}[/FONT][/RIGHT]
+[CENTER]
+[FONT=courier new]Я, судья [FONT=courier new]штата Tucson[/FONT], назначаю судебное заседание по исковому заявлению №${lawsuitNumber}, поступившего от ${filingDate} от гражданина ${plaintiff} на ${hearingDate} в ${hearingTime}, в зале суда №1.
+
+Участники судебного процесса по исковому заявлению №${lawsuitNumber}:
+
+1. ${judgeRpName} - судья;
+2. ${plaintiff} - истец;
+3. ${defendant} - ответчик;
+4. ${prosLine}
+5. ${defLine}
+
+Всем участникам судебного процесса в обязательном порядке явиться на судебное заседание, в случае отсутствия на судебном заседании без причины, вы будете привлечены к ответственности.[/FONT]
+[/CENTER]
+[RIGHT][FONT=courier new]${todayDate}
+Подпись: ${signature}[/FONT][/RIGHT]`;
+  };
+
   globalThis.AkrapovichTemplates = {
     formatRpName,
     buildTakeLawsuit,
-    buildRequestExplanation
+    buildRequestExplanation,
+    buildScheduleHearing
   };
 })();
