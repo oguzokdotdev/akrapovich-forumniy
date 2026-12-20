@@ -40,7 +40,7 @@ const retryButton = document.getElementById('retryButton');
 
 // Адрес контрольной темы
 const VERIFICATION_URL =
-  'https://forum.arizona-rp.com/threads/11692227/gazar-judge';
+  'https://forum.arizona-rp.com/threads/11710684/gazar-judge';
 
 // Текст XenForo при отсутствии полномочий
 const PERMISSION_DENIED_TEXT =
