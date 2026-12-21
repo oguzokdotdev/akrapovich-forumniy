@@ -326,7 +326,44 @@
     return 'inserted';
   };
 
-  const handleTemplateSubmit = async (submitBtn, buildBbcodeFn) => {
+  const setJudgeThreadControls = ({ prefixLabel, pinned } = {}) => {
+    const scope = document.querySelector('form.js-quickReply') || document;
+
+    if (prefixLabel) {
+      const prefixSelect = scope.querySelector('select[name="gazar_judge_prefix"]');
+      if (prefixSelect) {
+        const normalizedTarget = prefixLabel.trim().toLowerCase();
+        const targetIndex = Array.from(prefixSelect.options).findIndex(
+          (option) => option.textContent.trim().toLowerCase() === normalizedTarget
+        );
+
+        if (targetIndex !== -1) {
+          const targetOption = prefixSelect.options[targetIndex];
+          const changed = prefixSelect.selectedIndex !== targetIndex;
+          prefixSelect.selectedIndex = targetIndex;
+          targetOption.selected = true;
+          prefixSelect.value = targetOption.value;
+          if (changed) {
+            prefixSelect.dispatchEvent(new Event('input', { bubbles: true }));
+            prefixSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else {
+          console.warn('Акрапович: в списке префиксов не найден вариант', prefixLabel);
+        }
+      }
+    }
+
+    if (typeof pinned === 'boolean') {
+      const pinnedCheckbox = scope.querySelector('input[type="checkbox"][name="gazar_judge_pinned"]');
+      if (pinnedCheckbox && pinnedCheckbox.checked !== pinned) {
+        pinnedCheckbox.checked = pinned;
+        pinnedCheckbox.dispatchEvent(new Event('input', { bubbles: true }));
+        pinnedCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  };
+
+  const handleTemplateSubmit = async (submitBtn, buildBbcodeFn, onInserted) => {
     const submitIcon = submitBtn.querySelector('.md-icon');
     const submitText = submitBtn.querySelector('span');
 
@@ -341,6 +378,9 @@
     const status = await insertBBCodeIntoEditor(bbcode);
 
     if (status === 'inserted') {
+      if (typeof onInserted === 'function') {
+        onInserted();
+      }
       submitIcon.textContent = 'check';
       submitText.textContent = 'Вставлено';
     } else if (status === 'copied') {
@@ -726,18 +766,27 @@
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      handleTemplateSubmit(submitBtn, () => {
-        const templates = globalThis.AkrapovichTemplates;
-        if (!templates?.buildTakeLawsuit) return null;
+      handleTemplateSubmit(
+        submitBtn,
+        () => {
+          const templates = globalThis.AkrapovichTemplates;
+          if (!templates?.buildTakeLawsuit) return null;
 
-        return templates.buildTakeLawsuit({
-          lawsuitNumber: form.lawsuitNumber.value.trim(),
-          date: form.lawsuitDate.value.trim(),
-          responseHours: Number(selectedHours),
-          userNickName: savedUserNickName,
-          userSignature: savedUserSignature
-        });
-      });
+          return templates.buildTakeLawsuit({
+            lawsuitNumber: form.lawsuitNumber.value.trim(),
+            date: form.lawsuitDate.value.trim(),
+            responseHours: Number(selectedHours),
+            userNickName: savedUserNickName,
+            userSignature: savedUserSignature
+          });
+        },
+        () => {
+          setJudgeThreadControls({
+            prefixLabel: 'На рассмотрении',
+            pinned: true
+          });
+        }
+      );
     });
 
     animatePanelBody();
