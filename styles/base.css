@@ -1,0 +1,197 @@
+:root,
+:host {
+  /* M3 Typography */
+  --md-font-family: 'Google Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+
+  /* M3 Shape Scale */
+  --md-shape-none: 0px;
+  --md-shape-xs: 4px;
+  --md-shape-sm: 8px;
+  --md-shape-md: 12px;
+  --md-shape-lg: 16px;
+  --md-shape-lg-inc: 20px;
+  --md-shape-xl: 28px;
+  --md-shape-full: 9999px;
+
+  /* M3 Motion: Easing */
+  --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* M3 Motion: Duration */
+  --md-dur-short-2: 100ms;
+  --md-dur-short-3: 150ms;
+  --md-dur-short-4: 200ms;
+  --md-dur-medium-1: 250ms;
+  --md-dur-medium-2: 300ms;
+  --md-dur-medium-4: 400ms;
+
+  /* M3 Semantic Success (Light default) */
+  --md-success: #2e7d32;
+  --md-success-container: #c8e6c9;
+  --md-on-success-container: #103b14;
+
+  /* Adaptive Lock Overlay (Light default) */
+  --md-scrim-lock: color-mix(in srgb, var(--surface-container-highest, #e6e0e9) 76%, transparent);
+  --md-on-scrim-lock: var(--on-surface, #1d1b20);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  :host {
+    --md-success: #81c784;
+    --md-success-container: rgba(76, 175, 80, 0.2);
+    --md-on-success-container: #a5d6a7;
+    --md-scrim-lock: rgba(14, 13, 17, 0.62);
+    --md-on-scrim-lock: #f3edf7;
+  }
+}
+
+.dark {
+  --md-success: #81c784;
+  --md-success-container: rgba(76, 175, 80, 0.2);
+  --md-on-success-container: #a5d6a7;
+  --md-scrim-lock: rgba(14, 13, 17, 0.62);
+  --md-on-scrim-lock: #f3edf7;
+}
+
+.light {
+  --md-success: #2e7d32;
+  --md-success-container: #c8e6c9;
+  --md-on-success-container: #103b14;
+  --md-scrim-lock: color-mix(in srgb, var(--surface-container-highest, #e6e0e9) 76%, transparent);
+  --md-on-scrim-lock: var(--on-surface, #1d1b20);
+}
+
+*,
+*::before,
+*::after,
+html,
+body,
+button,
+input,
+select,
+textarea,
+a {
+  box-sizing: border-box;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--md-font-family);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Единая Material Symbols Outlined иконка (с защитой от BeerCSS/XenForo) */
+.md-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+.md-icon--xs {
+  font-size: 18px;
+}
+
+.md-icon--sm {
+  font-size: 20px;
+}
+
+.md-icon--md {
+  font-size: 22px;
+}
+
+.md-icon--lg {
+  font-size: 36px;
+}
+
+.md-icon--filled {
+  font-variation-settings:
+    'FILL' 1,
+    'wght' 500,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+/* Единый тонкий скроллбар */
+.md-scrollbar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary, #6750a4) 32%, transparent) transparent;
+}
+
+.md-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.md-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+
+.md-scrollbar::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--primary, #6750a4) 28%, transparent);
+  border-radius: var(--md-shape-full);
+}
+
+.md-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--primary, #6750a4) 50%, transparent);
+}
+
+/* Ротатор задач */
+.md-rotator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--md-dur-medium-2) var(--md-ease-decel);
+}
+
+.md-rotator.fade-out {
+  opacity: 0;
+}
+
+@keyframes mdSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-rotator {
+    transition: none;
+  }
+}

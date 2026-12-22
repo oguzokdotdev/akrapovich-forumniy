@@ -7,6 +7,9 @@
   <title>Настройка — Акрапович #Форумный</title>
 
   <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="../styles/font.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
   <link rel="stylesheet" href="setup.css">
 
   <script type="module" src="../libs/beer.min.js"></script>
@@ -89,7 +92,6 @@
             required
           >
           <label for="userNickName">Ваше игровое имя</label>
-          <!-- <span class="helper" id="userNickNameHelper">Формат: Nick Name (без подчёркивания)</span> -->
           <span class="error" id="userNickNameError" hidden></span>
         </div>
 
@@ -110,7 +112,7 @@
           </select>
 
           <label for="userTimeZone">Часовой пояс</label>
-          <i>arrow_drop_down</i>
+          <i class="md-icon" aria-hidden="true">arrow_drop_down</i>
           <span class="error" id="userTimeZoneError" hidden></span>
         </div>
 
@@ -156,7 +158,7 @@
     <!-- Экран 4: Результат проверки -->
     <section id="resultScreen" class="screen result-screen" hidden>
       <div id="resultBadge" class="result-badge" aria-hidden="true">
-        <span id="resultIcon" class="material-icon">check</span>
+        <span id="resultIcon" class="md-icon md-icon--lg md-icon--filled">check</span>
       </div>
 
       <h1 id="resultTitle" class="result-title">Готово!</h1>

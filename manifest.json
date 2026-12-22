@@ -30,6 +30,9 @@
             "resources": [
                 "libs/beer.min.css",
                 "libs/material-symbols-outlined.woff2",
+                "libs/google-sans.woff2",
+                "styles/base.css",
+                "styles/components.css",
                 "helper/helper.css"
             ],
             "matches": [

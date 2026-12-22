@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <title>Акрапович #Форумный</title>
   <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="../styles/font.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
   <link rel="stylesheet" href="popup.css">
   <script type="module" src="../libs/beer.min.js"></script>
 </head>
@@ -20,7 +23,7 @@
       <div class="capabilities">
         <div class="ready-label">Акрапович уже готов:</div>
 
-        <div id="taskRotator" class="task-rotator primary-text">
+        <div id="taskRotator" class="md-rotator task-rotator primary-text">
           Браться за новые дела
         </div>
       </div>
@@ -31,9 +34,9 @@
         Осталось настроить хелпер. Начнём?
       </div>
 
-      <button id="startButton" class="start-button" type="button">
+      <button id="startButton" class="md-btn md-btn--filled start-button" type="button">
         <span>Приступить</span>
-        <i>arrow_forward</i>
+        <i class="md-icon md-icon--xs" aria-hidden="true">arrow_forward</i>
       </button>
     </div>
   </main>
@@ -51,7 +54,7 @@
           type="button"
         >
           <span class="action-icon">
-            <i class="material-icon">description</i>
+            <i class="md-icon" aria-hidden="true">description</i>
           </span>
 
           <span class="action-content">
@@ -61,7 +64,7 @@
             </span>
           </span>
 
-          <i class="material-icon action-arrow">chevron_right</i>
+          <i class="md-icon md-icon--md action-arrow" aria-hidden="true">chevron_right</i>
         </button>
 
         <button
@@ -72,7 +75,7 @@
           aria-disabled="true"
         >
           <span class="action-icon">
-            <i class="material-icon">history</i>
+            <i class="md-icon" aria-hidden="true">history</i>
           </span>
 
           <span class="action-content">
@@ -82,11 +85,11 @@
             </span>
           </span>
 
-          <i class="material-icon action-arrow">chevron_right</i>
+          <i class="md-icon md-icon--md action-arrow" aria-hidden="true">chevron_right</i>
 
-          <span class="action-lock-overlay" aria-hidden="true">
-            <i class="material-icon">lock_clock</i>
-            <span class="action-lock-label">В разработке</span>
+          <span class="md-lock-overlay" aria-hidden="true">
+            <i class="md-icon" aria-hidden="true">lock_clock</i>
+            <span class="md-lock-label">В разработке</span>
           </span>
         </button>
 
@@ -98,7 +101,7 @@
           aria-disabled="true"
         >
           <span class="action-icon">
-            <i class="material-icon">gavel</i>
+            <i class="md-icon" aria-hidden="true">gavel</i>
           </span>
 
           <span class="action-content">
@@ -108,11 +111,11 @@
             </span>
           </span>
 
-          <i class="material-icon action-arrow">chevron_right</i>
+          <i class="md-icon md-icon--md action-arrow" aria-hidden="true">chevron_right</i>
 
-          <span class="action-lock-overlay" aria-hidden="true">
-            <i class="material-icon">lock_clock</i>
-            <span class="action-lock-label">В разработке</span>
+          <span class="md-lock-overlay" aria-hidden="true">
+            <i class="md-icon" aria-hidden="true">lock_clock</i>
+            <span class="md-lock-label">В разработке</span>
           </span>
         </button>
       </div>
@@ -144,7 +147,7 @@
         aria-label="Открыть настройки"
         title="Настройки"
       >
-        <i class="material-icon">settings</i>
+        <i class="md-icon" aria-hidden="true">settings</i>
       </button>
 
       <button

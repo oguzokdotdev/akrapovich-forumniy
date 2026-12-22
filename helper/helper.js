@@ -2,7 +2,10 @@
   if (document.getElementById('akrapovich-helper-host')) return;
 
   const fontUrl = chrome.runtime.getURL('libs/material-symbols-outlined.woff2');
+  const googleSansUrl = chrome.runtime.getURL('libs/google-sans.woff2');
   const beerCssUrl = chrome.runtime.getURL('libs/beer.min.css');
+  const baseCssUrl = chrome.runtime.getURL('styles/base.css');
+  const componentsCssUrl = chrome.runtime.getURL('styles/components.css');
   const helperCssUrl = chrome.runtime.getURL('helper/helper.css');
 
   if (!document.getElementById('akrapovich-icons-font')) {
@@ -14,6 +17,13 @@
         font-style: normal;
         font-weight: 100 700;
         src: url('${fontUrl}') format('woff2');
+      }
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url('${googleSansUrl}') format('woff2');
       }
     `;
     document.head.appendChild(fontStyle);
@@ -266,7 +276,6 @@
     const bbCodeBtn = findBbCodeBtn();
     const wasActive = bbCodeBtn ? bbCodeBtn.classList.contains('fr-active') : true;
 
-    // Если сейчас визуальный режим — переключаем в BB-код через полную цепочку событий мыши
     if (bbCodeBtn && !wasActive) {
       triggerFroalaButton(bbCodeBtn);
     }
@@ -308,7 +317,6 @@
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     textarea.dispatchEvent(new Event('change', { bubbles: true }));
 
-    // Если начинали с визуального режима — возвращаем обратно, чтобы сразу видеть превью
     if (!wasActive) {
       await new Promise((resolve) => setTimeout(resolve, 60));
       const btnAfter = findBbCodeBtn();
@@ -410,7 +418,7 @@
         <div class="claim-index">${index}</div>
         <div class="claim-title" title="${escapeAttr(rawTitle)}">${escapeAttr(displayTitle)}</div>
         <a class="claim-open-btn" href="${escapeAttr(href)}" title="Перейти к иску">
-          <i class="md-icon">visibility</i>
+          <i class="md-icon md-icon--sm" aria-hidden="true">visibility</i>
         </a>
       </div>
     `;
@@ -511,12 +519,14 @@
 
   shadow.innerHTML = `
     <link rel="stylesheet" href="${beerCssUrl}">
+    <link rel="stylesheet" href="${baseCssUrl}" id="akrapovichBaseCss">
+    <link rel="stylesheet" href="${componentsCssUrl}" id="akrapovichComponentsCss">
     <link rel="stylesheet" href="${helperCssUrl}" id="akrapovichHelperCss">
 
     <div class="akrapovich-wrapper ${isDark ? 'dark' : 'light'}" id="akrapovichWrapper" style="visibility: hidden;">
       <div class="akrapovich-stick" id="akrapovichStick" title="Акрапович #Форумный (клик — открыть, тянуть — двигать)">
         <div class="stick-arrow">
-          <i>chevron_left</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">chevron_left</i>
         </div>
         <div class="stick-letters">
           <span>А</span>
@@ -529,11 +539,11 @@
       <div class="akrapovich-panel" id="akrapovichPanel">
         <div class="panel-header">
           <button type="button" class="panel-back-btn" id="panelBackBtn" title="Назад" aria-label="Назад" hidden>
-            <i class="md-icon">arrow_back</i>
+            <i class="md-icon md-icon--sm" aria-hidden="true">arrow_back</i>
           </button>
           <div class="panel-title" id="panelTitle">Акрапович #Форумный</div>
           <button type="button" class="panel-add-btn" id="panelAddBtn" title="Добавить пункт" aria-label="Добавить пункт" hidden>
-            <i class="md-icon">add</i>
+            <i class="md-icon md-icon--sm" aria-hidden="true">add</i>
           </button>
           <button
             type="button"
@@ -543,29 +553,31 @@
             aria-label="Доступно обновление"
             hidden
           >
-            <i class="md-icon" aria-hidden="true">notification_important</i>
+            <i class="md-icon md-icon--sm" aria-hidden="true">notification_important</i>
           </button>
         </div>
 
-        <div class="panel-divider"></div>
+        <div class="md-divider panel-divider"></div>
 
-        <div class="panel-body" id="panelBody" hidden></div>
+        <div class="panel-body md-scrollbar" id="panelBody" hidden></div>
 
         <div class="setup-screen" id="setupScreen" hidden>
           <div class="setup-capabilities">
             <div class="setup-ready-label">Акрапович уже готов:</div>
-            <div class="setup-rotator" id="taskRotator">${tasks[0]}</div>
+            <div class="md-rotator setup-rotator" id="taskRotator">${tasks[0]}</div>
           </div>
 
-          <button type="button" class="setup-btn" id="openSetupBtn">
+          <button type="button" class="md-btn md-btn--filled setup-btn" id="openSetupBtn">
             <span>Настроить</span>
-            <i class="md-icon">arrow_forward</i>
+            <i class="md-icon md-icon--xs" aria-hidden="true">arrow_forward</i>
           </button>
         </div>
       </div>
     </div>
   `;
 
+  const baseCssLink = shadow.getElementById('akrapovichBaseCss');
+  const componentsCssLink = shadow.getElementById('akrapovichComponentsCss');
   const helperCssLink = shadow.getElementById('akrapovichHelperCss');
   const wrapper = shadow.getElementById('akrapovichWrapper');
   const stick = shadow.getElementById('akrapovichStick');
@@ -577,8 +589,6 @@
   const setupScreen = shadow.getElementById('setupScreen');
   const rotator = shadow.getElementById('taskRotator');
 
-  // Блокируем всплытие нажатий клавиш за пределы Shadow DOM,
-  // чтобы XenForo не перехватывал их как глобальные горячие клавиши
   ['keydown', 'keyup', 'keypress'].forEach((eventType) => {
     wrapper.addEventListener(eventType, (event) => {
       event.stopPropagation();
@@ -693,26 +703,28 @@
 
     panelBody.innerHTML = `
       <form class="akra-form" id="takeLawsuitForm" autocomplete="off">
-        <div class="md-field">
+        <div class="md-field md-field--floating">
           <input
             type="text"
+            class="md-input"
             id="takeLawsuitNumber"
             name="lawsuitNumber"
             placeholder=" "
             value="${escapeAttr(defaultNumber)}"
           >
-          <label for="takeLawsuitNumber">Номер иска</label>
+          <label class="md-field-label" for="takeLawsuitNumber">Номер иска</label>
         </div>
 
-        <div class="md-field">
+        <div class="md-field md-field--floating">
           <input
             type="text"
+            class="md-input"
             id="takeLawsuitDate"
             name="lawsuitDate"
             placeholder=" "
             value="${escapeAttr(defaultDate)}"
           >
-          <label for="takeLawsuitDate">Дата</label>
+          <label class="md-field-label" for="takeLawsuitDate">Дата</label>
         </div>
 
         <div class="md-segmented-group">
@@ -740,8 +752,8 @@
           </div>
         </div>
 
-        <button type="submit" class="akra-submit-btn" id="takeSubmitBtn">
-          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="takeSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
           <span>Вставить в ответ</span>
         </button>
       </form>
@@ -887,15 +899,16 @@
 
     panelBody.innerHTML = `
       <form class="akra-form" id="requestExplanationForm" autocomplete="off">
-        <div class="md-field">
+        <div class="md-field md-field--floating">
           <input
             type="text"
+            class="md-input"
             id="reqDefendantName"
             name="defendantName"
             placeholder=" "
             value="${escapeAttr(draftDefendantName)}"
           >
-          <label for="reqDefendantName">Имя ответчика</label>
+          <label class="md-field-label" for="reqDefendantName">Имя ответчика</label>
         </div>
 
         <button type="button" class="lawsuit-action-card ${selectedOrganization ? 'has-org' : ''}" id="openOrgPickerBtn">
@@ -903,11 +916,11 @@
             <i class="md-icon">${orgIcon}</i>
           </span>
           <span class="lawsuit-action-label" title="${escapeAttr(orgLabel)}">${escapeAttr(orgLabel)}</span>
-          <i class="md-icon lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
+          <i class="md-icon md-icon--md lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
         </button>
 
-        <button type="submit" class="akra-submit-btn" id="reqSubmitBtn">
-          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="reqSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
           <span>Вставить в ответ</span>
         </button>
       </form>
@@ -957,66 +970,70 @@
     panelBody.innerHTML = `
       <form class="akra-form" id="scheduleHearingForm" autocomplete="off">
         <div class="md-field-row">
-          <div class="md-field">
+          <div class="md-field md-field--floating">
             <input
               type="text"
+              class="md-input"
               id="hearingDate"
               name="hearingDate"
               inputmode="numeric"
               maxlength="10"
               placeholder=" "
             >
-            <label for="hearingDate">Дата</label>
+            <label class="md-field-label" for="hearingDate">Дата</label>
           </div>
-          <div class="md-field">
+          <div class="md-field md-field--floating">
             <input
               type="text"
+              class="md-input"
               id="hearingTime"
               name="hearingTime"
               inputmode="numeric"
               maxlength="5"
               placeholder=" "
             >
-            <label for="hearingTime">Время</label>
+            <label class="md-field-label" for="hearingTime">Время</label>
           </div>
         </div>
 
         <div class="md-field-row akra-form-section-gap">
-          <div class="md-field">
+          <div class="md-field md-field--floating">
             <input
               type="text"
+              class="md-input"
               id="hearingPlaintiff"
               name="plaintiffName"
               placeholder=" "
               value="${escapeAttr(lawsuitParticipants.plaintiff)}"
             >
-            <label for="hearingPlaintiff">Истец</label>
+            <label class="md-field-label" for="hearingPlaintiff">Истец</label>
           </div>
-          <div class="md-field">
+          <div class="md-field md-field--floating">
             <input
               type="text"
+              class="md-input"
               id="hearingDefendant"
               name="defendantName"
               placeholder=" "
               value="${escapeAttr(lawsuitParticipants.defendant)}"
             >
-            <label for="hearingDefendant">Ответчик</label>
+            <label class="md-field-label" for="hearingDefendant">Ответчик</label>
           </div>
         </div>
 
         <div class="md-field-row">
-          <div class="md-field">
-            <input type="text" id="hearingProsLawyer" name="prosecutionLawyer" placeholder=" ">
-            <label for="hearingProsLawyer">Адвокат обвинения</label>
+          <div class="md-field md-field--floating">
+            <input type="text" class="md-input" id="hearingProsLawyer" name="prosecutionLawyer" placeholder=" ">
+            <label class="md-field-label" for="hearingProsLawyer">Адвокат обвинения</label>
           </div>
-          <div class="md-field">
-            <input type="text" id="hearingDefLawyer" name="defenseLawyer" placeholder=" ">
-            <label for="hearingDefLawyer">Адвокат защиты</label>
+          <div class="md-field md-field--floating">
+            <input type="text" class="md-input" id="hearingDefLawyer" name="defenseLawyer" placeholder=" ">
+            <label class="md-field-label" for="hearingDefLawyer">Адвокат защиты</label>
           </div>
         </div>
 
-        <button type="submit" class="akra-submit-btn" id="hearingSubmitBtn">
-          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="hearingSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
           <span>Вставить в ответ</span>
         </button>
       </form>
@@ -1115,7 +1132,7 @@
         </div>
 
         <textarea
-          class="md-textarea"
+          class="md-textarea akra-textarea md-scrollbar"
           id="descriptiveTextarea"
           name="establishedText"
           placeholder="Текст описательной части..."
@@ -1163,14 +1180,14 @@
     titleEl.textContent = `Пункт №${rowIndex + 1}`;
 
     panelBody.innerHTML = `
-      <div class="operative-picker" id="operativePicker">
+      <div class="operative-picker md-scrollbar" id="operativePicker">
         ${categories
           .map(
             (cat) => `
               <div class="operative-cat-group" data-cat-id="${escapeAttr(cat.id)}">
                 <button type="button" class="operative-cat-btn" aria-expanded="false">
                   <span>${escapeAttr(cat.title)}</span>
-                  <i class="md-icon operative-cat-chevron" aria-hidden="true">expand_more</i>
+                  <i class="md-icon md-icon--sm operative-cat-chevron" aria-hidden="true">expand_more</i>
                 </button>
                 <div class="operative-cat-items">
                   ${cat.items
@@ -1240,7 +1257,7 @@
 
     panelBody.innerHTML = `
       <div class="akra-form">
-        <div class="operative-list" id="operativeList">
+        <div class="operative-list md-scrollbar" id="operativeList">
           ${draftRulingItems
             .map((value, idx) => {
               const hasValue = Boolean(String(value || '').trim());
@@ -1255,7 +1272,7 @@
                     title="${escapeAttr(display)}"
                   >
                     <span class="operative-select-text">${escapeAttr(display)}</span>
-                    <i class="md-icon" aria-hidden="true">expand_more</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">expand_more</i>
                   </button>
                   <button
                     type="button"
@@ -1264,7 +1281,7 @@
                     title="${draftRulingItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
                     aria-label="${draftRulingItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
                   >
-                    <i class="md-icon" aria-hidden="true">close</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">close</i>
                   </button>
                 </div>
               `;
@@ -1327,8 +1344,8 @@
             .join('')}
         </div>
 
-        <button type="button" class="akra-submit-btn" id="verdictSubmitBtn">
-          <i class="md-icon" aria-hidden="true">content_paste_go</i>
+        <button type="button" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="verdictSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
           <span>Вставить в ответ</span>
         </button>
       </div>
@@ -1393,7 +1410,7 @@
                   <i class="md-icon">${action.icon}</i>
                 </span>
                 <span class="lawsuit-action-label">${action.label}</span>
-                <i class="md-icon lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
+                <i class="md-icon md-icon--md lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
               </button>
             `
           )
@@ -1595,7 +1612,7 @@
 
       if (freeClaims.length === 0) {
         panelBody.innerHTML = `
-          <div style="opacity: 0.7; font-size: 14px; text-align: center; margin: auto;">
+          <div class="panel-empty-state">
             Свободных исков на этой странице сейчас нет.
           </div>
         `;
@@ -1610,7 +1627,7 @@
 
     titleEl.textContent = `Привет, ${userName}!`;
     panelBody.innerHTML = `
-      <div style="opacity: 0.7; font-size: 14px; text-align: center; margin: auto;">
+      <div class="panel-empty-state">
         Откройте раздел «Судебные иски» или тему с иском.
       </div>
     `;
@@ -1634,14 +1651,21 @@
     return clamped;
   };
 
-  const waitForCss = new Promise((resolve) => {
-    if (helperCssLink.sheet) {
-      resolve();
-      return;
-    }
-    helperCssLink.addEventListener('load', resolve, { once: true });
-    helperCssLink.addEventListener('error', resolve, { once: true });
-  });
+  const waitForLink = (linkEl) =>
+    new Promise((resolve) => {
+      if (linkEl.sheet) {
+        resolve();
+        return;
+      }
+      linkEl.addEventListener('load', resolve, { once: true });
+      linkEl.addEventListener('error', resolve, { once: true });
+    });
+
+  const waitForAllCss = Promise.all([
+    waitForLink(baseCssLink),
+    waitForLink(componentsCssLink),
+    waitForLink(helperCssLink)
+  ]);
 
   const loadStorage = new Promise((resolve) => {
     chrome.storage.local.get(
@@ -1659,7 +1683,7 @@
     );
   });
 
-  Promise.all([waitForCss, loadStorage]).then(([, result]) => {
+  Promise.all([waitForAllCss, loadStorage]).then(([, result]) => {
     savedUserNickName = result.userNickName || '';
     savedUserSignature = result.userSignature || '';
     savedUserTimeZone = result.userTimeZone || '';
@@ -1708,7 +1732,7 @@
       currentIndex = (currentIndex + 1) % tasks.length;
       rotator.textContent = tasks[currentIndex];
       rotator.classList.remove('fade-out');
-    }, 400);
+    }, 300);
   }, 2400);
 
   window.addEventListener('resize', () => {

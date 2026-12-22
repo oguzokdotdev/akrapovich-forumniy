@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Настройки — Акрапович #Форумный</title>
   <link rel="stylesheet" href="../libs/beer.min.css">
+  <link rel="stylesheet" href="../styles/font.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
   <link rel="stylesheet" href="settings.css">
   <script type="module" src="../libs/beer.min.js"></script>
 </head>
@@ -20,7 +23,7 @@
           aria-label="Открыть боковую панель"
         >
           <span class="logo-glyph" aria-hidden="true">А</span>
-          <i class="material-icon logo-open-icon" aria-hidden="true">left_panel_open</i>
+          <i class="md-icon md-icon--md logo-open-icon" aria-hidden="true">left_panel_open</i>
           <span class="panel-tooltip" role="tooltip">Открыть боковую панель</span>
         </button>
 
@@ -32,7 +35,7 @@
           type="button"
           aria-label="Закрыть боковую панель"
         >
-          <i class="material-icon" aria-hidden="true">left_panel_close</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">left_panel_close</i>
           <span class="panel-tooltip" role="tooltip">Закрыть боковую панель</span>
         </button>
       </div>
@@ -45,7 +48,7 @@
           title="Личная информация"
           aria-current="page"
         >
-          <i class="material-icon">account_circle</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">account_circle</i>
           <span class="nav-label">Личная информация</span>
         </a>
 
@@ -55,7 +58,7 @@
           data-section="customization"
           title="Кастомизация"
         >
-          <i class="material-icon">palette</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">palette</i>
           <span class="nav-label">Кастомизация</span>
         </a>
 
@@ -65,7 +68,7 @@
           data-section="quickReplies"
           title="Быстрые ответы"
         >
-          <i class="material-icon">quickreply</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">quickreply</i>
           <span class="nav-label">Быстрые ответы</span>
         </a>
 
@@ -75,7 +78,7 @@
           data-section="about"
           title="О расширении"
         >
-          <i class="material-icon">info</i>
+          <i class="md-icon md-icon--md" aria-hidden="true">info</i>
           <span class="nav-label">О расширении</span>
         </a>
       </div>
@@ -95,57 +98,53 @@
 
           <form id="profileForm" class="settings-card" novalidate>
             <div class="fields-grid">
-              <!-- userName -->
-              <div class="m3-field">
-                <label class="m3-field-label" for="userName">Имя</label>
+              <div class="md-field">
+                <label class="md-field-label" for="userName">Имя</label>
                 <input
                   id="userName"
                   name="userName"
-                  class="m3-input"
+                  class="md-input"
                   type="text"
                   placeholder="Например, Лёша"
                   value="Лёша"
                   autocomplete="given-name"
                 >
-                <span class="m3-field-hint">Используется в приветствиях</span>
+                <span class="md-field-hint">Используется в приветствиях</span>
               </div>
 
-              <!-- userNickName -->
-              <div class="m3-field">
-                <label class="m3-field-label" for="userNickName">Игровой никнейм</label>
+              <div class="md-field">
+                <label class="md-field-label" for="userNickName">Игровой никнейм</label>
                 <input
                   id="userNickName"
                   name="userNickName"
-                  class="m3-input"
+                  class="md-input"
                   type="text"
                   placeholder="Например, Padre Washington"
                   value="Padre Washington"
                   autocomplete="username"
                 >
-                <span class="m3-field-hint">Имя судьи в шаблонах</span>
+                <span class="md-field-hint">Имя судьи в шаблонах</span>
               </div>
 
-              <!-- userSignature -->
-              <div class="m3-field">
-                <label class="m3-field-label" for="userSignature">Подпись</label>
+              <div class="md-field">
+                <label class="md-field-label" for="userSignature">Подпись</label>
                 <input
                   id="userSignature"
                   name="userSignature"
-                  class="m3-input"
+                  class="md-input"
                   type="text"
                   placeholder="Например, WA.DC"
                   value="WA.DC"
                 >
-                <span class="m3-field-hint">Подпись судьи в шаблонах</span>
+                <span class="md-field-hint">Подпись судьи в шаблонах</span>
               </div>
 
-              <!-- userTimeZone -->
-              <div class="m3-field">
-                <label class="m3-field-label" for="userTimeZone">Часовой пояс</label>
+              <div class="md-field">
+                <label class="md-field-label" for="userTimeZone">Часовой пояс</label>
                 <div class="timezone-control-row">
-                  <div class="m3-select-wrap">
-                    <select id="userTimeZone" name="userTimeZone" class="m3-select"></select>
-                    <i class="material-icon m3-select-arrow" aria-hidden="true">expand_more</i>
+                  <div class="md-select-wrap">
+                    <select id="userTimeZone" name="userTimeZone" class="md-select"></select>
+                    <i class="md-icon md-icon--md md-select-arrow" aria-hidden="true">expand_more</i>
                   </div>
                   <button
                     id="syncTimeZoneButton"
@@ -154,21 +153,21 @@
                     title="Синхронизировать с системным часовым поясом"
                     aria-label="Синхронизировать часовой пояс"
                   >
-                    <i class="material-icon" aria-hidden="true">sync</i>
+                    <i class="md-icon md-icon--sm" aria-hidden="true">sync</i>
                   </button>
                 </div>
-                <span class="m3-field-hint">Нужен для обеспечения удобной работы</span>
+                <span class="md-field-hint">Нужен для обеспечения удобной работы</span>
               </div>
             </div>
 
-            <div class="card-divider" aria-hidden="true"></div>
+            <div class="md-divider card-divider" aria-hidden="true"></div>
 
             <div class="card-actions">
-              <button id="resetButton" class="m3-button m3-button-text" type="button">
+              <button id="resetButton" class="md-btn md-btn--text" type="button">
                 Отменить
               </button>
-              <button id="saveButton" class="m3-button m3-button-filled" type="submit">
-                <i class="material-icon" aria-hidden="true">check</i>
+              <button id="saveButton" class="md-btn md-btn--filled md-btn--with-icon" type="submit">
+                <i class="md-icon" aria-hidden="true">check</i>
                 <span>Сохранить</span>
               </button>
             </div>
@@ -186,7 +185,6 @@
 
           <form id="customizationForm" class="settings-card is-locked" aria-disabled="true" novalidate>
             <div class="locked-content" inert>
-              <!-- Тема оформления -->
               <div class="custom-block">
                 <div class="custom-block-head">
                   <span class="custom-block-title">Тема оформления</span>
@@ -195,23 +193,22 @@
 
                 <div class="theme-segmented" role="radiogroup" aria-label="Тема оформления">
                   <button class="theme-option active" type="button" data-theme="system" role="radio" aria-checked="true">
-                    <i class="material-icon" aria-hidden="true">contrast</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">contrast</i>
                     <span>Системная</span>
                   </button>
                   <button class="theme-option" type="button" data-theme="light" role="radio" aria-checked="false">
-                    <i class="material-icon" aria-hidden="true">light_mode</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">light_mode</i>
                     <span>Светлая</span>
                   </button>
                   <button class="theme-option" type="button" data-theme="dark" role="radio" aria-checked="false">
-                    <i class="material-icon" aria-hidden="true">dark_mode</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">dark_mode</i>
                     <span>Тёмная</span>
                   </button>
                 </div>
               </div>
 
-              <div class="card-divider" aria-hidden="true"></div>
+              <div class="md-divider card-divider" aria-hidden="true"></div>
 
-              <!-- Акцентный цвет (палитра BeerCSS / Material) -->
               <div class="custom-block">
                 <div class="custom-block-head color-head">
                   <div>
@@ -250,10 +247,9 @@
                   <button class="color-swatch color-swatch-light" type="button" data-color="#ffffff" data-name="Белый" style="--swatch: #ffffff" aria-label="Белый" aria-checked="false"></button>
                 </div>
 
-                <!-- Свой цвет -->
                 <div class="custom-color-row">
                   <label class="custom-color-picker" for="customColorInput">
-                    <i class="material-icon" aria-hidden="true">colorize</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">colorize</i>
                     <span>Выбрать свой цвет</span>
                     <input id="customColorInput" type="color" value="#6750a4" aria-label="Выбрать произвольный цвет">
                   </label>
@@ -273,34 +269,33 @@
                 </div>
               </div>
 
-              <!-- Мини-предпросмотр -->
               <div class="preview-strip" aria-label="Предпросмотр акцента">
                 <span class="preview-label">Предпросмотр</span>
                 <div class="preview-items">
                   <span class="preview-badge">
-                    <i class="material-icon" aria-hidden="true">gavel</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">gavel</i>
                   </span>
                   <span class="preview-chip">Активный пункт</span>
                   <span class="preview-button">Кнопка</span>
                 </div>
               </div>
 
-              <div class="card-divider" aria-hidden="true"></div>
+              <div class="md-divider card-divider" aria-hidden="true"></div>
 
               <div class="card-actions">
-                <button id="resetThemeButton" class="m3-button m3-button-text" type="button">
+                <button id="resetThemeButton" class="md-btn md-btn--text" type="button">
                   Сбросить
                 </button>
-                <button id="saveThemeButton" class="m3-button m3-button-filled" type="submit">
-                  <i class="material-icon" aria-hidden="true">check</i>
+                <button id="saveThemeButton" class="md-btn md-btn--filled md-btn--with-icon" type="submit">
+                  <i class="md-icon" aria-hidden="true">check</i>
                   <span>Сохранить</span>
                 </button>
               </div>
             </div>
 
-            <div class="card-lock-overlay" aria-hidden="true">
-              <i class="material-icon">lock_clock</i>
-              <span class="card-lock-label">В разработке</span>
+            <div class="md-lock-overlay" aria-hidden="true">
+              <i class="md-icon md-icon--lg">lock_clock</i>
+              <span class="md-lock-label">В разработке</span>
             </div>
           </form>
         </section>
@@ -324,40 +319,39 @@
 
                 <div class="theme-segmented" role="tablist" aria-label="Шаблоны ответов">
                   <button class="theme-option active" type="button" role="tab" aria-selected="true">
-                    <i class="material-icon" aria-hidden="true">cases</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">cases</i>
                     <span>Взять в работу</span>
                   </button>
                   <button class="theme-option" type="button" role="tab" aria-selected="false">
-                    <i class="material-icon" aria-hidden="true">photo_camera</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">photo_camera</i>
                     <span>Пояснения</span>
                   </button>
                   <button class="theme-option" type="button" role="tab" aria-selected="false">
-                    <i class="material-icon" aria-hidden="true">groups</i>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">groups</i>
                     <span>Заседание</span>
                   </button>
                 </div>
               </div>
 
-              <div class="card-divider" aria-hidden="true"></div>
+              <div class="md-divider card-divider" aria-hidden="true"></div>
 
               <div class="custom-block">
-                <div class="m3-field">
-                  <label class="m3-field-label" for="templateHeaderPreview">Шапка (HEADER)</label>
+                <div class="md-field">
+                  <label class="md-field-label" for="templateHeaderPreview">Шапка (HEADER)</label>
                   <input
                     id="templateHeaderPreview"
-                    class="m3-input"
+                    class="md-input"
                     type="text"
                     value="[CENTER][IMG width=&quot;274px&quot;]https://i.imgur.com/y77Cwct.png[/IMG][/CENTER]"
                     readonly
                   >
                 </div>
 
-                <div class="m3-field">
-                  <label class="m3-field-label" for="templateBodyPreview">BB-код шаблона</label>
+                <div class="md-field">
+                  <label class="md-field-label" for="templateBodyPreview">BB-код шаблона</label>
                   <textarea
                     id="templateBodyPreview"
-                    class="m3-input"
-                    style="height: 132px; padding: 14px 16px; resize: none;"
+                    class="md-textarea md-textarea--preview md-scrollbar"
                     readonly
                   >[CENTER][FONT=courier new]Доброго времени суток.
 Принялся рассматривать дело №{{lawsuitNumber}}, ожидайте ответа в течение {{responseHours}} часов.[/FONT][/CENTER]
@@ -374,22 +368,22 @@
                 </div>
               </div>
 
-              <div class="card-divider" aria-hidden="true"></div>
+              <div class="md-divider card-divider" aria-hidden="true"></div>
 
               <div class="card-actions">
-                <button class="m3-button m3-button-text" type="button">
+                <button class="md-btn md-btn--text" type="button">
                   Сбросить
                 </button>
-                <button class="m3-button m3-button-filled" type="button">
-                  <i class="material-icon" aria-hidden="true">check</i>
+                <button class="md-btn md-btn--filled md-btn--with-icon" type="button">
+                  <i class="md-icon" aria-hidden="true">check</i>
                   <span>Сохранить</span>
                 </button>
               </div>
             </div>
 
-            <div class="card-lock-overlay" aria-hidden="true">
-              <i class="material-icon">lock_clock</i>
-              <span class="card-lock-label">В разработке</span>
+            <div class="md-lock-overlay" aria-hidden="true">
+              <i class="md-icon md-icon--lg">lock_clock</i>
+              <span class="md-lock-label">В разработке</span>
             </div>
           </div>
         </section>
@@ -413,7 +407,7 @@
               <span id="aboutVersionBadge" class="about-version-badge">v0.1.0</span>
             </div>
 
-            <div class="card-divider" aria-hidden="true"></div>
+            <div class="md-divider card-divider" aria-hidden="true"></div>
 
             <div class="about-update-row">
               <div class="about-update-info">
@@ -426,27 +420,27 @@
               <div class="about-update-actions">
                 <a
                   id="downloadUpdateLink"
-                  class="m3-button m3-button-filled"
+                  class="md-btn md-btn--filled md-btn--with-icon"
                   href="https://github.com/oguzokdotdev/akrapovich-forumniy/releases"
                   target="_blank"
                   rel="noopener noreferrer"
                   hidden
                 >
-                  <i class="material-icon" aria-hidden="true">open_in_new</i>
+                  <i class="md-icon" aria-hidden="true">open_in_new</i>
                   <span>Открыть релиз</span>
                 </a>
                 <button
                   id="checkUpdateButton"
-                  class="m3-button m3-button-tonal"
+                  class="md-btn md-btn--tonal md-btn--with-icon"
                   type="button"
                 >
-                  <i class="material-icon" aria-hidden="true">update</i>
+                  <i class="md-icon" aria-hidden="true">update</i>
                   <span>Проверить</span>
                 </button>
               </div>
             </div>
 
-            <div class="card-divider" aria-hidden="true"></div>
+            <div class="md-divider card-divider" aria-hidden="true"></div>
 
             <div class="about-links">
               <a
@@ -455,7 +449,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i class="material-icon" aria-hidden="true">code</i>
+                <i class="md-icon md-icon--xs" aria-hidden="true">code</i>
                 <span>GitHub</span>
               </a>
               <a
@@ -464,7 +458,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i class="material-icon" aria-hidden="true">new_releases</i>
+                <i class="md-icon md-icon--xs" aria-hidden="true">new_releases</i>
                 <span>Релизы</span>
               </a>
               <a
@@ -473,7 +467,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i class="material-icon" aria-hidden="true">bug_report</i>
+                <i class="md-icon md-icon--xs" aria-hidden="true">bug_report</i>
                 <span>Сообщить о баге</span>
               </a>
             </div>
@@ -485,7 +479,7 @@
 
   <!-- Компактное уведомление о сохранении -->
   <div id="toast" class="m3-toast" role="status" aria-live="polite" hidden>
-    <i class="material-icon" aria-hidden="true">check_circle</i>
+    <i class="md-icon md-icon--xs" aria-hidden="true">check_circle</i>
     <span id="toastText">Сохранено</span>
   </div>
 
