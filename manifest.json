@@ -3,6 +3,7 @@
     "name": "Акрапович #Форумный",
     "description": "Форумный хелпер для Судейской Коллегии штата Tucson",
     "version": "0.1.1",
+    "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxwa4cRANjQDI0cyt15C9ybuGgr5Lzs6F6BF7AGm4I6k5Wc7KonVkqfrA1m1XA4TRtTxi+woo/FwMruAZFbPhAHP5Z12dBaYNrmLgt4dD8UCpUUAV16aGwMdZTorG0gXcp1a3dyJB4V+ThHoB5TOy08ZdxDtee+4YrZK+pYR36jsw3AIYe/LiJG3GPqkOfhSS6rT7uGDel5p7CqtnHzoWoatFNynxkKjJRE3+xappLkFQLOpVpwwZVNXAu+QZrMEUtDbTfPjnrWXFNgo8Ct7K6aunnmrlwGVheuhsNM9EHSBEyN1x2tV3v1uNqKSq/GcEKt/Xw90g8m+BXtzkUsdHIQIDAQAB",
     "action": {
         "default_popup": "popup/popup.html"
     },
