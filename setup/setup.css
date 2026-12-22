@@ -101,14 +101,14 @@ form .field {
   min-height: 20px;
 }
 
-.verification-description {
-  margin-top: 28px;
-  margin-bottom: 12px;
+.verification-intro {
+  margin: 0 0 20px;
+  color: var(--on-surface-variant, #49454f);
 }
 
 .verification-requirements {
   padding-left: 24px;
-  margin: 0 0 32px;
+  margin: 0 0 28px;
 }
 
 .verification-requirements li {
@@ -116,6 +116,21 @@ form .field {
   margin-bottom: 8px;
   font-size: 16px;
   line-height: 24px;
+}
+
+.verification-requirements a {
+  color: var(--primary, #6750a4);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.verification-requirements a:hover {
+  opacity: 0.85;
+}
+
+.verification-form {
+  margin-top: 0;
 }
 
 .verification-status {

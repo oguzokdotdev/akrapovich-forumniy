@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "Акрапович #Форумный",
-    "description": "Форумный хелпер для судейской коллегии штата Tucson",
-    "version": "0.1.0",
+    "description": "Форумный хелпер для Судейской Коллегии штата Tucson",
+    "version": "0.1.1",
     "action": {
         "default_popup": "popup/popup.html"
     },

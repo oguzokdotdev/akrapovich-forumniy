@@ -30,7 +30,12 @@ const timeZoneError = document.getElementById('userTimeZoneError');
 const status = document.getElementById('status');
 
 // Элементы проверки
+const verificationForm = document.getElementById('verificationForm');
+const verificationUrlField = document.getElementById('verificationUrlField');
+const verificationUrlInput = document.getElementById('verificationUrl');
+const verificationUrlError = document.getElementById('verificationUrlError');
 const verifyButton = document.getElementById('verifyButton');
+
 const resultScreen = document.getElementById('resultScreen');
 const resultBadge = document.getElementById('resultBadge');
 const resultIcon = document.getElementById('resultIcon');
@@ -38,9 +43,8 @@ const resultTitle = document.getElementById('resultTitle');
 const resultMessage = document.getElementById('resultMessage');
 const retryButton = document.getElementById('retryButton');
 
-// Адрес контрольной темы
-const VERIFICATION_URL =
-  'https://forum.arizona-rp.com/threads/11710684/gazar-judge';
+// Хост форума
+const FORUM_HOSTNAME = 'forum.arizona-rp.com';
 
 // Текст XenForo при отсутствии полномочий
 const PERMISSION_DENIED_TEXT =
@@ -53,7 +57,7 @@ const verificationStatus = document.createElement('p');
 verificationStatus.className = 'verification-status';
 verificationStatus.setAttribute('aria-live', 'polite');
 
-verifyButton.insertAdjacentElement('afterend', verificationStatus);
+verificationForm.insertAdjacentElement('afterend', verificationStatus);
 
 
 // Управление состоянием ошибок полей (M3)
@@ -88,6 +92,35 @@ nameInput.addEventListener('input', () => clearFieldError(nameField, nameError))
 nickNameInput.addEventListener('input', () => clearFieldError(nickNameField, nickNameError, nickNameHelper));
 signatureInput.addEventListener('input', () => clearFieldError(signatureField, signatureError));
 timeZoneSelect.addEventListener('change', () => clearFieldError(timeZoneField, timeZoneError));
+verificationUrlInput.addEventListener('input', () => clearFieldError(verificationUrlField, verificationUrlError));
+
+
+// Преобразует ссылку на тему в URL проверки /threads/<id>/gazar-judge
+function buildVerificationUrl(rawValue) {
+  let parsedUrl;
+
+  try {
+    parsedUrl = new URL(rawValue);
+  } catch {
+    return null;
+  }
+
+  if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+    return null;
+  }
+
+  if (parsedUrl.hostname.toLowerCase() !== FORUM_HOSTNAME) {
+    return null;
+  }
+
+  const threadMatch = parsedUrl.pathname.match(/^\/threads\/(?:[^/]+\.)?(\d+)(?:\/|$)/);
+  if (!threadMatch) {
+    return null;
+  }
+
+  const threadId = threadMatch[1];
+  return `https://${FORUM_HOSTNAME}/threads/${threadId}/gazar-judge`;
+}
 
 
 // Плавное переключение экранов
@@ -119,7 +152,9 @@ function showResultScreen({ success, title, message }) {
 
 retryButton.addEventListener('click', () => {
   verificationStatus.textContent = '';
+  clearFieldError(verificationUrlField, verificationUrlError);
   showScreen(verificationScreen);
+  verificationUrlInput.focus();
 });
 
 // Определяем часовой пояс браузера
@@ -298,6 +333,7 @@ setupForm.addEventListener('submit', async (event) => {
     });
 
     showScreen(verificationScreen);
+    verificationUrlInput.focus();
 
   } catch (error) {
     status.textContent =
@@ -307,13 +343,14 @@ setupForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Проверка судейских полномочий
-async function verifyJudgeAccess() {
+// Проверка судейских полномочий по ссылке на свежий иск
+async function verifyJudgeAccess(verificationUrl) {
   verifyButton.disabled = true;
+  verificationUrlInput.disabled = true;
   verificationStatus.textContent = 'Проверяем доступ к форуму...';
 
   try {
-    const response = await fetch(VERIFICATION_URL, {
+    const response = await fetch(verificationUrl, {
       method: 'GET',
       credentials: 'include'
     });
@@ -385,7 +422,7 @@ async function verifyJudgeAccess() {
       return;
     }
 
-    // Сценарий 4: неизвестный ответ
+    // Сценарий 4: неизвестный ответ (например, устаревшая тема)
     console.warn('Неизвестный ответ форума:', {
       httpStatus: response.status,
       template,
@@ -396,7 +433,7 @@ async function verifyJudgeAccess() {
     showResultScreen({
       success: false,
       title: 'Упс!',
-      message: 'Что-то пошло не так! Форум недоступен.'
+      message: 'Что-то пошло не так! Убедитесь, что тема свежая и форум доступен.'
     });
   } catch (error) {
     console.error('Ошибка проверки судейских полномочий:', error);
@@ -408,8 +445,38 @@ async function verifyJudgeAccess() {
     });
   } finally {
     verifyButton.disabled = false;
+    verificationUrlInput.disabled = false;
   }
 }
 
-// Запуск проверки по кнопке
-verifyButton.addEventListener('click', verifyJudgeAccess);
+// Запуск проверки по отправке формы
+verificationForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearFieldError(verificationUrlField, verificationUrlError);
+
+  const rawUrl = verificationUrlInput.value.trim();
+
+  if (!rawUrl) {
+    setFieldError(
+      verificationUrlField,
+      verificationUrlError,
+      'Вставьте ссылку на тему с судебным иском.'
+    );
+    verificationUrlInput.focus();
+    return;
+  }
+
+  const verificationUrl = buildVerificationUrl(rawUrl);
+
+  if (!verificationUrl) {
+    setFieldError(
+      verificationUrlField,
+      verificationUrlError,
+      'Нужна ссылка на тему форума forum.arizona-rp.com/threads/...'
+    );
+    verificationUrlInput.focus();
+    return;
+  }
+
+  verifyJudgeAccess(verificationUrl);
+});

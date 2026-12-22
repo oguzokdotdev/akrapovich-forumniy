@@ -132,26 +132,44 @@
 
       <h1>Проверка</h1>
 
-      <p>
-        Акрапович убедится в том, что вы настоящий Судья.
-      </p>
-
-      <p class="verification-description">
-        Перед проверкой проверьте, что:
+      <p class="verification-intro">
+        Акрапович должен убедиться в том, что Вы действительно Судья.
       </p>
 
       <ol class="verification-requirements">
-        <li>Вы авторизованы на форуме.</li>
-        <li>У вас имеется роль Судьи.</li>
+        <li>
+          Зайдите в раздел
+          <a
+            href="https://forum.arizona-rp.com/forums/3395/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Судебные иски</a>
+          сервера Tucson.
+        </li>
+        <li>Вставьте в поле ссылку на свежую тему с судебным иском.</li>
       </ol>
 
-      <button
-        id="verifyButton"
-        type="button"
-        class="responsive"
-      >
-        Проверить
-      </button>
+      <form id="verificationForm" class="verification-form" novalidate>
+        <div id="verificationUrlField" class="field label border">
+          <input
+            type="url"
+            id="verificationUrl"
+            name="verificationUrl"
+            autocomplete="off"
+            required
+          >
+          <label for="verificationUrl">Ссылка на тему иска</label>
+          <span class="error" id="verificationUrlError" hidden></span>
+        </div>
+
+        <button
+          id="verifyButton"
+          type="submit"
+          class="responsive"
+        >
+          Проверить
+        </button>
+      </form>
 
     </section>
 
