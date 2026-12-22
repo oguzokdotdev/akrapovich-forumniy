@@ -6,12 +6,19 @@
 
 ## 📖 Установка
 
-1. Зайдите в последний [релиз](https://github.com/oguzokdotdev/akrapovich-forumniy/releases/latest) и скачайте архив типа `akrapovich-forumniy_v0-0-1`.
+1. Зайдите в последний [релиз](https://github.com/oguzokdotdev/akrapovich-forumniy/releases/latest) и скачайте архив типа `akrapovich-forumniy_vMaj-Min-Patch.zip`.
 2. Переместите файлы из архива в новую папку.
 3. Зайдите на страницу управления расширениями вашего браузера, например, `chrome://extensions`.
 4. Включите режим разработчика.
 5. Нажмите на "Загрузить распскованное расширение" и выберите папку, в которую положили файлы расширения.
 6. Готово! Пройдите первоначальную настройку и пользуйтесь хелпером.
+
+## 🎥 Видео-инструкции
+
+В официальном Telegram-канале хелпера ["akra live"](https://t.me/akrapovich_forumniy) можно найти [гайды](https://t.me/akrapovich_forumniy/7) по установке и настройке расширения.
+
+- Гайд №1. Установка расширения - [link](https://t.me/akrapovich_forumniy/7?comment=7)
+- Гайд №2. Первоначальная настройка - [link](https://t.me/akrapovich_forumniy/7?comment=8)
 
 ## ✅ Совместимость
 
