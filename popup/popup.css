@@ -134,6 +134,7 @@ body > header.app-header h1 {
 /* M3 Headline Medium */
 .greeting {
   margin: 0 0 20px;
+  padding-left: 8px;
   font-size: 28px;
   font-weight: 400;
   line-height: 36px;
@@ -218,16 +219,10 @@ body > header.app-header h1 {
 }
 
 .action-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 24px;
   letter-spacing: 0.15px;
-}
-
-.action-description {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant, #49454f);
 }
 
 .action-arrow {
