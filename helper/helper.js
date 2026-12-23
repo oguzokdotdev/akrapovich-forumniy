@@ -1613,7 +1613,10 @@
       if (freeClaims.length === 0) {
         panelBody.innerHTML = `
           <div class="panel-empty-state">
-            Свободных исков на этой странице сейчас нет.
+            <div class="panel-empty-icon" aria-hidden="true">
+              <i class="md-icon">sentiment_dissatisfied</i>
+            </div>
+            <div class="panel-empty-title">Нет работы</div>
           </div>
         `;
         return;
