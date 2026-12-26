@@ -8,6 +8,8 @@ const UPDATE_CACHE_KEY = 'updateCheckCache';
 const DEV_MODE_STORAGE_KEY = 'devModeEnabled';
 const DEV_TAP_TARGET = 7;
 const DEV_TAP_RESET_MS = 2500;
+const SETUP_PAGE_URL = '../setup/setup.html';
+const PROTECTED_SECTIONS = new Set(['profile', 'customization', 'quickReplies']);
 
 const settingsLayout = document.getElementById('settingsLayout');
 const brandLogoButton = document.getElementById('brandLogoButton');
@@ -61,10 +63,25 @@ const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
 let toastTimer = null;
 
-// Режим разработчика
+// Состояние настройки и режима разработчика
+let isConfigured = false;
 let devModeEnabled = false;
 let devTapCount = 0;
 let devTapTimer = null;
+
+function checkIsConfigured(result) {
+  return (
+    result.setupCompleted === true &&
+    Boolean(result.userName) &&
+    Boolean(result.userNickName) &&
+    Boolean(result.userSignature) &&
+    Boolean(result.userTimeZone)
+  );
+}
+
+function redirectToSetup() {
+  window.location.replace(SETUP_PAGE_URL);
+}
 
 function setDevMode(enabled) {
   devModeEnabled = Boolean(enabled);
@@ -393,8 +410,14 @@ syncTimeZoneButton?.addEventListener('click', () => {
 });
 
 function switchSection(sectionId) {
+  if (PROTECTED_SECTIONS.has(sectionId) && !isConfigured) {
+    redirectToSetup();
+    return false;
+  }
+
   const isLockedDev = sectionId === 'developer' && !devModeEnabled;
-  const target = sections[sectionId] && !isLockedDev ? sectionId : 'profile';
+  const fallback = isConfigured ? 'profile' : 'about';
+  const target = sections[sectionId] && !isLockedDev ? sectionId : fallback;
 
   navItems.forEach((item) => {
     const isActive = item.dataset.section === target;
@@ -409,14 +432,17 @@ function switchSection(sectionId) {
   Object.entries(sections).forEach(([id, el]) => {
     el.hidden = id !== target;
   });
+
+  return true;
 }
 
 navItems.forEach((item) => {
   item.addEventListener('click', (event) => {
     event.preventDefault();
     const id = item.dataset.section;
-    switchSection(id);
-    history.replaceState(null, '', `#${id}`);
+    if (switchSection(id)) {
+      history.replaceState(null, '', `#${id}`);
+    }
   });
 });
 
@@ -542,6 +568,7 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       'userNickName',
       'userSignature',
       'userTimeZone',
+      'setupCompleted',
       'themeMode',
       'accentColor',
       UPDATE_CACHE_KEY,
@@ -550,6 +577,20 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
     (result) => {
       if (chrome.runtime.lastError) {
         console.error('Не удалось загрузить настройки:', chrome.runtime.lastError);
+        return;
+      }
+
+      isConfigured = checkIsConfigured(result);
+      setDevMode(result[DEV_MODE_STORAGE_KEY]);
+
+      const currentHash = window.location.hash.replace('#', '');
+      if (!currentHash || PROTECTED_SECTIONS.has(currentHash)) {
+        if (!isConfigured) {
+          redirectToSetup();
+          return;
+        }
+      } else if (!sections[currentHash] && !isConfigured) {
+        redirectToSetup();
         return;
       }
 
@@ -573,9 +614,12 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         renderUpdateState(result[UPDATE_CACHE_KEY]);
       }
 
-      setDevMode(result[DEV_MODE_STORAGE_KEY]);
-      if (window.location.hash.replace('#', '') === 'developer' && devModeEnabled) {
-        switchSection('developer');
+      if (currentHash === 'developer') {
+        switchSection(devModeEnabled ? 'developer' : isConfigured ? 'profile' : 'about');
+      } else if (currentHash && sections[currentHash]) {
+        switchSection(currentHash);
+      } else {
+        switchSection('profile');
       }
     }
   );
@@ -583,6 +627,20 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
   applyTheme(DEFAULT_THEME);
   applyAccent(DEFAULT_ACCENT);
 }
+
+// Отслеживаем ручную смену хэша в адресной строке
+window.addEventListener('hashchange', () => {
+  const nextHash = window.location.hash.replace('#', '');
+  if (!nextHash) {
+    if (!isConfigured) {
+      redirectToSetup();
+      return;
+    }
+    switchSection('profile');
+    return;
+  }
+  switchSection(nextHash);
+});
 
 // Сохранение / отмена профиля
 profileForm.addEventListener('submit', (event) => {
@@ -651,9 +709,3 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
     applyTheme('system');
   }
 });
-
-// Открытие раздела по хэшу в URL
-const initialHash = window.location.hash.replace('#', '');
-if (initialHash && initialHash !== 'developer' && sections[initialHash]) {
-  switchSection(initialHash);
-}
