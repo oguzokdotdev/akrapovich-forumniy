@@ -73,6 +73,18 @@
         </a>
 
         <a
+          id="devNavItem"
+          class="nav-item"
+          href="#developer"
+          data-section="developer"
+          title="Разработчикам"
+          hidden
+        >
+          <i class="md-icon md-icon--md" aria-hidden="true">terminal_2</i>
+          <span class="nav-label">Разработчикам</span>
+        </a>
+
+        <a
           class="nav-item"
           href="#about"
           data-section="about"
@@ -399,7 +411,7 @@
 
           <div class="settings-card">
             <div class="about-hero">
-              <span class="about-logo" aria-hidden="true">А</span>
+              <span id="aboutLogo" class="about-logo" aria-hidden="true">А</span>
               <div class="about-hero-text">
                 <div class="about-name">Акрапович #Форумный</div>
                 <div class="about-subtitle">Хелпер для Судейской Коллегии штата Tucson</div>
@@ -470,6 +482,39 @@
                 <i class="md-icon md-icon--xs" aria-hidden="true">bug_report</i>
                 <span>Сообщить о баге</span>
               </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Раздел 5: Разработчикам -->
+        <section id="developerSection" class="settings-section" aria-labelledby="developerHeading" hidden>
+          <div class="section-header">
+            <h1 id="developerHeading" class="section-title">Разработчикам</h1>
+            <p class="section-description">
+              Параметры отладки и инструменты тестирования расширения.
+            </p>
+          </div>
+
+          <div class="settings-card">
+            <div class="custom-block">
+              <div class="custom-block-head">
+                <span class="custom-block-title">Режим разработчика включён</span>
+                <span class="custom-block-subtitle">
+                  Здесь можно будет разместить обход проверок и инструменты отладки.
+                </span>
+              </div>
+            </div>
+
+            <div class="md-divider card-divider" aria-hidden="true"></div>
+
+            <div class="card-actions">
+              <button
+                id="disableDevModeButton"
+                class="md-btn md-btn--text"
+                type="button"
+              >
+                Отключить режим разработчика
+              </button>
             </div>
           </div>
         </section>

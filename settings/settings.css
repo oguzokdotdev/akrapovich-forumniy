@@ -216,8 +216,13 @@ body.settings-page .nav-list {
     gap var(--md-dur-medium-1) var(--md-ease-standard);
 }
 
+.nav-item[data-section="developer"],
 .nav-item[data-section="about"] {
   margin-top: auto;
+}
+
+.nav-item[data-section="developer"]:not([hidden]) + .nav-item[data-section="about"] {
+  margin-top: 0;
 }
 
 .nav-item:hover:not(.active) {
@@ -932,6 +937,7 @@ body.settings-page .section-header {
     justify-content: flex-start;
   }
 
+  .nav-item[data-section="developer"],
   .nav-item[data-section="about"] {
     margin-top: 0;
   }

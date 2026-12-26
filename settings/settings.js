@@ -5,16 +5,21 @@ const GITHUB_REPO = 'oguzokdotdev/akrapovich-forumniy';
 const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
 const UPDATE_CACHE_KEY = 'updateCheckCache';
+const DEV_MODE_STORAGE_KEY = 'devModeEnabled';
+const DEV_TAP_TARGET = 7;
+const DEV_TAP_RESET_MS = 2500;
 
 const settingsLayout = document.getElementById('settingsLayout');
 const brandLogoButton = document.getElementById('brandLogoButton');
 const collapseSidebarButton = document.getElementById('collapseSidebarButton');
+const devNavItem = document.getElementById('devNavItem');
 
 const navItems = Array.from(document.querySelectorAll('.nav-item[data-section]'));
 const sections = {
   profile: document.getElementById('profileSection'),
   customization: document.getElementById('customizationSection'),
   quickReplies: document.getElementById('quickRepliesSection'),
+  developer: document.getElementById('developerSection'),
   about: document.getElementById('aboutSection')
 };
 
@@ -41,16 +46,81 @@ const selectedColorName = document.getElementById('selectedColorName');
 const selectedColorHex = document.getElementById('selectedColorHex');
 
 // О расширении
+const aboutLogo = document.getElementById('aboutLogo');
 const aboutVersionBadge = document.getElementById('aboutVersionBadge');
 const updateStatusTitle = document.getElementById('updateStatusTitle');
 const updateStatusDesc = document.getElementById('updateStatusDesc');
 const checkUpdateButton = document.getElementById('checkUpdateButton');
 const downloadUpdateLink = document.getElementById('downloadUpdateLink');
 
+// Разработчикам
+const disableDevModeButton = document.getElementById('disableDevModeButton');
+
 // Тост
 const toast = document.getElementById('toast');
 const toastText = document.getElementById('toastText');
 let toastTimer = null;
+
+// Режим разработчика
+let devModeEnabled = false;
+let devTapCount = 0;
+let devTapTimer = null;
+
+function setDevMode(enabled) {
+  devModeEnabled = Boolean(enabled);
+  if (devNavItem) {
+    devNavItem.hidden = !devModeEnabled;
+  }
+}
+
+function saveDevMode(enabled) {
+  setDevMode(enabled);
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.set({ [DEV_MODE_STORAGE_KEY]: devModeEnabled });
+  }
+}
+
+function formatRemainingTaps(count) {
+  if (count === 1) return '1 нажатие';
+  if (count >= 2 && count <= 4) return `${count} нажатия`;
+  return `${count} нажатий`;
+}
+
+function handleAboutLogoTap() {
+  if (devModeEnabled) {
+    showToast('Режим разработчика уже включён');
+    return;
+  }
+
+  devTapCount += 1;
+  clearTimeout(devTapTimer);
+
+  if (devTapCount >= DEV_TAP_TARGET) {
+    devTapCount = 0;
+    saveDevMode(true);
+    showToast('Режим разработчика включён');
+    return;
+  }
+
+  const remaining = DEV_TAP_TARGET - devTapCount;
+  if (remaining <= 4) {
+    showToast(`До режима разработчика: ${formatRemainingTaps(remaining)}`);
+  }
+
+  devTapTimer = setTimeout(() => {
+    devTapCount = 0;
+  }, DEV_TAP_RESET_MS);
+}
+
+// Обработчик привязан к контейнеру #aboutLogo, чтобы работать и с текстом, и с <img>/<svg>
+aboutLogo?.addEventListener('click', handleAboutLogoTap);
+
+disableDevModeButton?.addEventListener('click', () => {
+  saveDevMode(false);
+  switchSection('about');
+  history.replaceState(null, '', '#about');
+  showToast('Режим разработчика отключён');
+});
 
 function getCurrentVersion() {
   if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
@@ -323,7 +393,8 @@ syncTimeZoneButton?.addEventListener('click', () => {
 });
 
 function switchSection(sectionId) {
-  const target = sections[sectionId] ? sectionId : 'profile';
+  const isLockedDev = sectionId === 'developer' && !devModeEnabled;
+  const target = sections[sectionId] && !isLockedDev ? sectionId : 'profile';
 
   navItems.forEach((item) => {
     const isActive = item.dataset.section === target;
@@ -473,7 +544,8 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       'userTimeZone',
       'themeMode',
       'accentColor',
-      UPDATE_CACHE_KEY
+      UPDATE_CACHE_KEY,
+      DEV_MODE_STORAGE_KEY
     ],
     (result) => {
       if (chrome.runtime.lastError) {
@@ -499,6 +571,11 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
 
       if (result[UPDATE_CACHE_KEY]) {
         renderUpdateState(result[UPDATE_CACHE_KEY]);
+      }
+
+      setDevMode(result[DEV_MODE_STORAGE_KEY]);
+      if (window.location.hash.replace('#', '') === 'developer' && devModeEnabled) {
+        switchSection('developer');
       }
     }
   );
@@ -577,6 +654,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 // Открытие раздела по хэшу в URL
 const initialHash = window.location.hash.replace('#', '');
-if (initialHash && sections[initialHash]) {
+if (initialHash && initialHash !== 'developer' && sections[initialHash]) {
   switchSection(initialHash);
 }
