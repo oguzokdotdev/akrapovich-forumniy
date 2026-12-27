@@ -1,4 +1,5 @@
 const introScreen = document.getElementById('introScreen');
+const orgScreen = document.getElementById('orgScreen');
 const nameScreen = document.getElementById('nameScreen');
 const verificationScreen = document.getElementById('verificationScreen');
 
@@ -7,6 +8,9 @@ const introDescription = document.getElementById('introDescription');
 const setupSteps = document.getElementById('setupSteps');
 
 const introContinueButton = document.getElementById('introContinueButton');
+const orgCards = document.querySelectorAll('.org-card');
+const orgContinueButton = document.getElementById('orgContinueButton');
+const orgStatus = document.getElementById('orgStatus');
 const setupForm = document.getElementById('setupForm');
 
 // Поля знакомства
@@ -18,6 +22,10 @@ const nickNameField = document.getElementById('userNickNameField');
 const nickNameInput = document.getElementById('userNickName');
 const nickNameHelper = document.getElementById('userNickNameHelper');
 const nickNameError = document.getElementById('userNickNameError');
+
+const positionField = document.getElementById('userPositionField');
+const positionInput = document.getElementById('userPosition');
+const positionError = document.getElementById('userPositionError');
 
 const signatureField = document.getElementById('userSignatureField');
 const signatureInput = document.getElementById('userSignature');
@@ -50,6 +58,8 @@ const FORUM_HOSTNAME = 'forum.arizona-rp.com';
 const PERMISSION_DENIED_TEXT =
   'У Вас недостаточно прав для просмотра этой страницы или для выполнения этого действия.';
 
+// Выбранная организация ('judge' | 'fbi')
+let selectedOrganization = null;
 
 // Создаём область для результата проверки
 const verificationStatus = document.createElement('p');
@@ -58,6 +68,40 @@ verificationStatus.className = 'verification-status';
 verificationStatus.setAttribute('aria-live', 'polite');
 
 verificationForm.insertAdjacentElement('afterend', verificationStatus);
+
+
+// Показываем поле должности только для ФБР
+function updatePositionFieldVisibility() {
+  const isFbi = selectedOrganization === 'fbi';
+  positionField.hidden = !isFbi;
+  positionInput.required = isFbi;
+
+  if (!isFbi) {
+    clearFieldError(positionField, positionError);
+  }
+}
+
+
+// Управление состоянием выбора организации
+function setSelectedOrganization(orgId) {
+  selectedOrganization = orgId || null;
+  orgStatus.textContent = '';
+
+  orgCards.forEach((card) => {
+    const isSelected = card.dataset.org === selectedOrganization;
+    card.classList.toggle('is-selected', isSelected);
+    card.setAttribute('aria-checked', String(isSelected));
+  });
+
+  orgContinueButton.disabled = !selectedOrganization;
+  updatePositionFieldVisibility();
+}
+
+orgCards.forEach((card) => {
+  card.addEventListener('click', () => {
+    setSelectedOrganization(card.dataset.org);
+  });
+});
 
 
 // Управление состоянием ошибок полей (M3)
@@ -82,6 +126,7 @@ function clearFieldError(field, errorEl, helperEl = null) {
 function clearAllErrors() {
   clearFieldError(nameField, nameError);
   clearFieldError(nickNameField, nickNameError, nickNameHelper);
+  clearFieldError(positionField, positionError);
   clearFieldError(signatureField, signatureError);
   clearFieldError(timeZoneField, timeZoneError);
   status.textContent = '';
@@ -90,6 +135,7 @@ function clearAllErrors() {
 // Сбрасываем ошибку при вводе в конкретное поле
 nameInput.addEventListener('input', () => clearFieldError(nameField, nameError));
 nickNameInput.addEventListener('input', () => clearFieldError(nickNameField, nickNameError, nickNameHelper));
+positionInput.addEventListener('input', () => clearFieldError(positionField, positionError));
 signatureInput.addEventListener('input', () => clearFieldError(signatureField, signatureError));
 timeZoneSelect.addEventListener('change', () => clearFieldError(timeZoneField, timeZoneError));
 verificationUrlInput.addEventListener('input', () => clearFieldError(verificationUrlField, verificationUrlError));
@@ -125,7 +171,7 @@ function buildVerificationUrl(rawValue) {
 
 // Плавное переключение экранов
 function showScreen(screen) {
-  [introScreen, nameScreen, verificationScreen, resultScreen].forEach((item) => {
+  [introScreen, orgScreen, nameScreen, verificationScreen, resultScreen].forEach((item) => {
     item.classList.remove('active');
     item.hidden = true;
   });
@@ -205,8 +251,10 @@ function populateTimeZones(selectedTimeZone) {
 // Загружаем сохранённые данные и определяем состояние настройки
 chrome.storage.local.get(
   [
+    'userOrganization',
     'userName',
     'userNickName',
+    'userPosition',
     'userSignature',
     'userTimeZone',
     'setupCompleted'
@@ -223,12 +271,20 @@ chrome.storage.local.get(
     }
 
     // Подставляем ранее сохранённые значения
+    if (result.userOrganization === 'judge' || result.userOrganization === 'fbi') {
+      setSelectedOrganization(result.userOrganization);
+    }
+
     if (result.userName) {
       nameInput.value = result.userName;
     }
 
     if (result.userNickName) {
       nickNameInput.value = result.userNickName;
+    }
+
+    if (result.userPosition) {
+      positionInput.value = result.userPosition;
     }
 
     if (result.userSignature) {
@@ -245,7 +301,8 @@ chrome.storage.local.get(
       Boolean(result.userName) &&
       Boolean(result.userNickName) &&
       Boolean(result.userSignature) &&
-      Boolean(result.userTimeZone);
+      Boolean(result.userTimeZone) &&
+      (result.userOrganization !== 'fbi' || Boolean(result.userPosition));
 
     if (isConfigured) {
       introTitle.textContent =
@@ -262,9 +319,35 @@ chrome.storage.local.get(
 );
 
 
-// Переход от вступления к знакомству
+// Переход от вступления к выбору организации
 introContinueButton.addEventListener('click', () => {
-  showScreen(nameScreen);
+  showScreen(orgScreen);
+});
+
+
+// Переход от выбора организации к знакомству
+orgContinueButton.addEventListener('click', async () => {
+  if (!selectedOrganization) {
+    orgStatus.textContent = 'Выберите организацию.';
+    return;
+  }
+
+  orgStatus.textContent = '';
+
+  try {
+    await chrome.storage.local.set({
+      userOrganization: selectedOrganization,
+      setupCompleted: false
+    });
+
+    updatePositionFieldVisibility();
+    showScreen(nameScreen);
+  } catch (error) {
+    orgStatus.textContent =
+      'Не удалось сохранить выбор. Попробуйте ещё раз.';
+
+    console.error(error);
+  }
 });
 
 
@@ -273,8 +356,10 @@ setupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   clearAllErrors();
 
+  const isFbi = selectedOrganization === 'fbi';
   const userName = nameInput.value.trim();
   const userNickName = nickNameInput.value.trim();
+  const userPosition = isFbi ? positionInput.value.trim() : '';
   const userSignature = signatureInput.value.trim();
   const userTimeZone = timeZoneSelect.value;
 
@@ -306,6 +391,11 @@ setupForm.addEventListener('submit', async (event) => {
     firstInvalidInput = firstInvalidInput || nickNameInput;
   }
 
+  if (isFbi && !userPosition) {
+    setFieldError(positionField, positionError, 'Укажите вашу должность.');
+    firstInvalidInput = firstInvalidInput || positionInput;
+  }
+
   if (!userSignature) {
     setFieldError(signatureField, signatureError, 'Укажите подпись.');
     firstInvalidInput = firstInvalidInput || signatureInput;
@@ -325,12 +415,22 @@ setupForm.addEventListener('submit', async (event) => {
     await chrome.storage.local.set({
       userName,
       userNickName,
+      userPosition,
       userSignature,
       userTimeZone,
 
-      // До повторной проверки настройка считается незавершённой
-      setupCompleted: false
+      // Для ФБР проверка прав судьи не требуется
+      setupCompleted: isFbi
     });
+
+    if (isFbi) {
+      showResultScreen({
+        success: true,
+        title: 'Готово!',
+        message: 'Эту страницу можно закрыть.'
+      });
+      return;
+    }
 
     showScreen(verificationScreen);
     verificationUrlInput.focus();

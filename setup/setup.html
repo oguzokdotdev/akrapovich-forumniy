@@ -34,6 +34,17 @@
           <div class="step-number primary-container">1</div>
 
           <div class="step-content">
+            <h2>Организация</h2>
+            <p>
+              Акрапович поймёт, какой функционал вам нужен.
+            </p>
+          </div>
+        </li>
+
+        <li class="setup-step">
+          <div class="step-number primary-container">2</div>
+
+          <div class="step-content">
             <h2>Знакомство</h2>
             <p>
               Акрапович запомнит нужную информацию для удобной работы.
@@ -42,7 +53,7 @@
         </li>
 
         <li class="setup-step">
-          <div class="step-number primary-container">2</div>
+          <div class="step-number primary-container">3</div>
 
           <div class="step-content">
             <h2>Проверка</h2>
@@ -64,7 +75,63 @@
     </section>
 
 
-    <!-- Экран 2: Знакомство -->
+    <!-- Экран 2: Выбор организации -->
+    <section id="orgScreen" class="screen org-screen" hidden>
+
+      <h1>Организация</h1>
+
+      <p class="org-description">
+        От этого выбора зависит то, какой функционал вам разблокируется.
+      </p>
+
+      <div
+        id="orgCards"
+        class="org-cards"
+        role="radiogroup"
+        aria-label="Выбор организации"
+      >
+        <button
+          type="button"
+          class="org-card"
+          data-org="judge"
+          role="radio"
+          aria-checked="false"
+        >
+          <span class="org-card-icon" aria-hidden="true">
+            <i class="md-icon">balance</i>
+          </span>
+          <span class="org-card-label">Суд</span>
+        </button>
+
+        <button
+          type="button"
+          class="org-card"
+          data-org="fbi"
+          role="radio"
+          aria-checked="false"
+        >
+          <span class="org-card-icon" aria-hidden="true">
+            <i class="md-icon">local_police</i>
+          </span>
+          <span class="org-card-label">ФБР</span>
+        </button>
+      </div>
+
+      <button
+        id="orgContinueButton"
+        type="button"
+        class="responsive"
+        disabled
+      >
+        Продолжить
+      </button>
+
+      <p id="orgStatus" class="error-text" role="alert"></p>
+
+    </section>
+
+
+    <!-- Экран 3: Знакомство -->
     <section id="nameScreen" class="screen" hidden>
 
       <h1>Знакомство</h1>
@@ -93,6 +160,17 @@
           >
           <label for="userNickName">Ваше игровое имя</label>
           <span class="error" id="userNickNameError" hidden></span>
+        </div>
+
+        <div id="userPositionField" class="field label border" hidden>
+          <input
+            type="text"
+            id="userPosition"
+            name="userPosition"
+            autocomplete="off"
+          >
+          <label for="userPosition">Должность</label>
+          <span class="error" id="userPositionError" hidden></span>
         </div>
 
         <div id="userSignatureField" class="field label border">
@@ -127,7 +205,7 @@
     </section>
 
 
-    <!-- Экран 3: Проверка -->
+    <!-- Экран 4: Проверка -->
     <section id="verificationScreen" class="screen" hidden>
 
       <h1>Проверка</h1>
@@ -173,7 +251,7 @@
 
     </section>
 
-    <!-- Экран 4: Результат проверки -->
+    <!-- Экран 5: Результат проверки -->
     <section id="resultScreen" class="screen result-screen" hidden>
       <div id="resultBadge" class="result-badge" aria-hidden="true">
         <span id="resultIcon" class="md-icon md-icon--lg md-icon--filled">check</span>
