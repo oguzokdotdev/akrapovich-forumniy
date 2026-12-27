@@ -50,6 +50,23 @@
       <div class="action-list">
         <button
           class="action-card"
+          id="bureauArchiveButton"
+          type="button"
+          hidden
+        >
+          <span class="action-icon">
+            <i class="md-icon" aria-hidden="true">database</i>
+          </span>
+
+          <span class="action-content">
+            <span class="action-title">Архив Бюро</span>
+          </span>
+
+          <i class="md-icon md-icon--md action-arrow" aria-hidden="true">chevron_right</i>
+        </button>
+
+        <button
+          class="action-card"
           id="lawsuitsButton"
           type="button"
         >
@@ -76,7 +93,7 @@
           </span>
 
           <span class="action-content">
-            <span class="action-title">Мои иски</span>
+            <span id="myLawsuitsTitle" class="action-title">Мои иски</span>
           </span>
 
           <i class="md-icon md-icon--md action-arrow" aria-hidden="true">chevron_right</i>

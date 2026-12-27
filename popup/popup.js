@@ -16,13 +16,16 @@ const startButton = document.getElementById('startButton');
 const githubButton = document.getElementById('githubButton');
 const settingsButton = document.getElementById('settingsButton');
 const telegramButton = document.getElementById('telegramButton');
+const bureauArchiveButton = document.getElementById('bureauArchiveButton');
 const lawsuitsButton = document.getElementById('lawsuitsButton');
 const myLawsuitsButton = document.getElementById('myLawsuitsButton');
+const myLawsuitsTitle = document.getElementById('myLawsuitsTitle');
 const penaltiesButton = document.getElementById('penaltiesButton');
 
 const greeting = document.getElementById('greeting');
 
 const LAWSUITS_FORUM_URL = 'https://forum.arizona-rp.com/forums/3395/';
+const BUREAU_ARCHIVE_URL = 'https://forum.arizona-rp.com/forums/1532/';
 const GITHUB_URL = 'https://github.com/oguzokdotdev/akrapovich-forumniy/';
 const TELEGRAM_URL = 'https://t.me/akrapovich_forumniy';
 
@@ -33,14 +36,19 @@ function showWelcomeScreen() {
 }
 
 function showHomeScreen(settings) {
+  const isFbi = settings.userOrganization === 'fbi';
+
   welcomeScreen.hidden = true;
   appScreens.hidden = false;
+  bureauArchiveButton.hidden = !isFbi;
+  myLawsuitsTitle.textContent = isFbi ? 'Мои дела' : 'Мои иски';
+  penaltiesButton.hidden = isFbi;
   greeting.textContent = `Привет, ${settings.userName}!`;
 }
 
 // Загружаем состояние расширения
 chrome.storage.local.get(
-  ['setupCompleted', 'userName'],
+  ['setupCompleted', 'userName', 'userOrganization'],
   (result) => {
     if (chrome.runtime.lastError) {
       console.error(
@@ -90,6 +98,11 @@ startButton.addEventListener('click', () => {
 // Кнопка "Настройки"
 settingsButton.addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
+});
+
+// Кнопка "Архив Бюро" (ФБР)
+bureauArchiveButton.addEventListener('click', () => {
+  chrome.tabs.create({ url: BUREAU_ARCHIVE_URL });
 });
 
 // Кнопка "Судебные иски"
