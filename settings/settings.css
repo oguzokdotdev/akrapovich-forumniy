@@ -394,6 +394,10 @@ body.settings-page .section-header {
   gap: 24px 20px;
 }
 
+.md-field--full {
+  grid-column: 1 / -1;
+}
+
 .timezone-control-row {
   display: flex;
   align-items: center;

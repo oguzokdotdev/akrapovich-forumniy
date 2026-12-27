@@ -63,6 +63,7 @@
         </a>
 
         <a
+          id="quickRepliesNavItem"
           class="nav-item"
           href="#quickReplies"
           data-section="quickReplies"
@@ -135,7 +136,7 @@
                   value="Padre Washington"
                   autocomplete="username"
                 >
-                <span class="md-field-hint">Имя судьи в шаблонах</span>
+                <span class="md-field-hint">Игровое имя в шаблонах</span>
               </div>
 
               <div class="md-field">
@@ -148,7 +149,7 @@
                   placeholder="Например, WA.DC"
                   value="WA.DC"
                 >
-                <span class="md-field-hint">Подпись судьи в шаблонах</span>
+                <span class="md-field-hint">Подпись в шаблонах</span>
               </div>
 
               <div class="md-field">
@@ -169,6 +170,19 @@
                   </button>
                 </div>
                 <span class="md-field-hint">Нужен для обеспечения удобной работы</span>
+              </div>
+
+              <div id="userPositionField" class="md-field md-field--full" hidden>
+                <label class="md-field-label" for="userPosition">Должность</label>
+                <input
+                  id="userPosition"
+                  name="userPosition"
+                  class="md-input"
+                  type="text"
+                  placeholder="Например, Special Agent"
+                  autocomplete="organization-title"
+                >
+                <span class="md-field-hint">Должность в шаблонах</span>
               </div>
             </div>
 

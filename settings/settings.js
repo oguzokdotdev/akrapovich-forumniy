@@ -17,6 +17,7 @@ const PROTECTED_SECTIONS = new Set(['profile', 'customization', 'quickReplies'])
 const settingsLayout = document.getElementById('settingsLayout');
 const brandLogoButton = document.getElementById('brandLogoButton');
 const collapseSidebarButton = document.getElementById('collapseSidebarButton');
+const quickRepliesNavItem = document.getElementById('quickRepliesNavItem');
 const devNavItem = document.getElementById('devNavItem');
 
 const navItems = Array.from(document.querySelectorAll('.nav-item[data-section]'));
@@ -32,9 +33,11 @@ const sections = {
 const profileForm = document.getElementById('profileForm');
 const resetProfileButton = document.getElementById('resetButton');
 const syncTimeZoneButton = document.getElementById('syncTimeZoneButton');
+const userPositionField = document.getElementById('userPositionField');
 const profileFields = {
   userName: document.getElementById('userName'),
   userNickName: document.getElementById('userNickName'),
+  userPosition: document.getElementById('userPosition'),
   userSignature: document.getElementById('userSignature'),
   userTimeZone: document.getElementById('userTimeZone')
 };
@@ -70,6 +73,7 @@ const toastText = document.getElementById('toastText');
 let toastTimer = null;
 
 // Состояние настройки и режима разработчика
+let userOrganization = 'judge';
 let isConfigured = false;
 let devModeEnabled = false;
 let devAllowSettings = false;
@@ -84,8 +88,19 @@ function checkIsConfigured(result) {
     Boolean(result.userName) &&
     Boolean(result.userNickName) &&
     Boolean(result.userSignature) &&
-    Boolean(result.userTimeZone)
+    Boolean(result.userTimeZone) &&
+    (result.userOrganization !== 'fbi' || Boolean(result.userPosition))
   );
+}
+
+function applyOrganizationUi() {
+  const isFbi = userOrganization === 'fbi';
+  if (userPositionField) {
+    userPositionField.hidden = !isFbi;
+  }
+  if (quickRepliesNavItem) {
+    quickRepliesNavItem.hidden = isFbi;
+  }
 }
 
 function canAccessSettings() {
@@ -412,6 +427,7 @@ function populateTimeZones(selectedTz) {
 let savedProfile = {
   userName: profileFields.userName.value,
   userNickName: profileFields.userNickName.value,
+  userPosition: profileFields.userPosition.value,
   userSignature: profileFields.userSignature.value,
   userTimeZone: getSystemTimeZone()
 };
@@ -485,8 +501,9 @@ function switchSection(sectionId) {
   }
 
   const isLockedDev = sectionId === 'developer' && !devModeEnabled;
+  const isHiddenQuickReplies = sectionId === 'quickReplies' && userOrganization === 'fbi';
   const fallback = canAccessSettings() ? 'profile' : 'about';
-  const target = sections[sectionId] && !isLockedDev ? sectionId : fallback;
+  const target = sections[sectionId] && !isLockedDev && !isHiddenQuickReplies ? sectionId : fallback;
 
   navItems.forEach((item) => {
     const isActive = item.dataset.section === target;
@@ -624,6 +641,7 @@ customColorHex.addEventListener('input', (event) => {
 function fillProfileForm(data) {
   profileFields.userName.value = data.userName ?? '';
   profileFields.userNickName.value = data.userNickName ?? '';
+  profileFields.userPosition.value = data.userPosition ?? '';
   profileFields.userSignature.value = data.userSignature ?? '';
   const tz = data.userTimeZone || getSystemTimeZone();
   ensureTimeZoneOption(tz);
@@ -633,8 +651,10 @@ function fillProfileForm(data) {
 if (typeof chrome !== 'undefined' && chrome.storage?.local) {
   chrome.storage.local.get(
     [
+      'userOrganization',
       'userName',
       'userNickName',
+      'userPosition',
       'userSignature',
       'userTimeZone',
       'setupCompleted',
@@ -651,6 +671,9 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         console.error('Не удалось загрузить настройки:', chrome.runtime.lastError);
         return;
       }
+
+      userOrganization = result.userOrganization === 'fbi' ? 'fbi' : 'judge';
+      applyOrganizationUi();
 
       isConfigured = checkIsConfigured(result);
       devAllowSettings = Boolean(result[DEV_ALLOW_SETTINGS_KEY]);
@@ -684,6 +707,7 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       savedProfile = {
         userName: result.userName ?? '',
         userNickName: result.userNickName ?? '',
+        userPosition: result.userPosition ?? '',
         userSignature: result.userSignature ?? '',
         userTimeZone: result.userTimeZone || getSystemTimeZone()
       };
@@ -739,17 +763,21 @@ profileForm.addEventListener('submit', (event) => {
     userTimeZone: profileFields.userTimeZone.value
   };
 
+  if (userOrganization === 'fbi') {
+    payload.userPosition = profileFields.userPosition.value.trim();
+  }
+
   if (typeof chrome !== 'undefined' && chrome.storage?.local) {
     chrome.storage.local.set(payload, () => {
       if (chrome.runtime.lastError) {
         console.error('Ошибка сохранения:', chrome.runtime.lastError);
         return;
       }
-      savedProfile = payload;
+      savedProfile = { ...savedProfile, ...payload };
       showToast('Личная информация сохранена');
     });
   } else {
-    savedProfile = payload;
+    savedProfile = { ...savedProfile, ...payload };
     showToast('Личная информация сохранена');
   }
 });
