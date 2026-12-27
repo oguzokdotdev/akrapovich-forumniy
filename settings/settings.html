@@ -496,13 +496,66 @@
           </div>
 
           <div class="settings-card">
-            <div class="custom-block">
-              <div class="custom-block-head">
-                <span class="custom-block-title">Режим разработчика включён</span>
-                <span class="custom-block-subtitle">
-                  Здесь можно будет разместить обход проверок и инструменты отладки.
+            <div class="dev-options-list">
+              <label class="dev-option-row" for="devAllowSettings">
+                <span class="dev-option-text">
+                  <span class="dev-option-title">Разрешить настройки</span>
+                  <span class="dev-option-desc">Разблокировать настройки, если хелпер не настроен</span>
                 </span>
-              </div>
+                <span class="md-switch">
+                  <input
+                    id="devAllowSettings"
+                    class="md-switch-input"
+                    type="checkbox"
+                    role="switch"
+                  >
+                  <span class="md-switch-track" aria-hidden="true">
+                    <span class="md-switch-handle">
+                      <i class="md-icon" aria-hidden="true">check</i>
+                    </span>
+                  </span>
+                </span>
+              </label>
+
+              <label class="dev-option-row" for="devBypassJudgeCheck">
+                <span class="dev-option-text">
+                  <span class="dev-option-title">Обход проверки</span>
+                  <span class="dev-option-desc">Всегда успех при проверке на права судьи</span>
+                </span>
+                <span class="md-switch">
+                  <input
+                    id="devBypassJudgeCheck"
+                    class="md-switch-input"
+                    type="checkbox"
+                    role="switch"
+                  >
+                  <span class="md-switch-track" aria-hidden="true">
+                    <span class="md-switch-handle">
+                      <i class="md-icon" aria-hidden="true">check</i>
+                    </span>
+                  </span>
+                </span>
+              </label>
+
+              <label class="dev-option-row" for="devAllowLawsuitWork">
+                <span class="dev-option-text">
+                  <span class="dev-option-title">Разрешить работу с иском</span>
+                  <span class="dev-option-desc">Разблокировать хелпер без наличия видимых элементов управления</span>
+                </span>
+                <span class="md-switch">
+                  <input
+                    id="devAllowLawsuitWork"
+                    class="md-switch-input"
+                    type="checkbox"
+                    role="switch"
+                  >
+                  <span class="md-switch-track" aria-hidden="true">
+                    <span class="md-switch-handle">
+                      <i class="md-icon" aria-hidden="true">check</i>
+                    </span>
+                  </span>
+                </span>
+              </label>
             </div>
 
             <div class="md-divider card-divider" aria-hidden="true"></div>

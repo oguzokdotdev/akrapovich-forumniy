@@ -350,6 +350,26 @@ async function verifyJudgeAccess(verificationUrl) {
   verificationStatus.textContent = 'Проверяем доступ к форуму...';
 
   try {
+    // Обход проверки прав судьи в режиме разработчика
+    const devState = await chrome.storage.local.get([
+      'devModeEnabled',
+      'devBypassJudgeCheck'
+    ]);
+
+    if (devState.devModeEnabled === true && devState.devBypassJudgeCheck === true) {
+      await chrome.storage.local.set({
+        setupCompleted: true,
+        judgeAccessVerifiedAt: Date.now()
+      });
+
+      showResultScreen({
+        success: true,
+        title: 'Готово!',
+        message: 'Эту страницу можно закрыть.'
+      });
+      return;
+    }
+
     const response = await fetch(verificationUrl, {
       method: 'GET',
       credentials: 'include'

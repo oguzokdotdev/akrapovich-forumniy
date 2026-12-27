@@ -6,6 +6,9 @@ const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/l
 const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
 const UPDATE_CACHE_KEY = 'updateCheckCache';
 const DEV_MODE_STORAGE_KEY = 'devModeEnabled';
+const DEV_ALLOW_SETTINGS_KEY = 'devAllowSettings';
+const DEV_BYPASS_JUDGE_CHECK_KEY = 'devBypassJudgeCheck';
+const DEV_ALLOW_LAWSUIT_WORK_KEY = 'devAllowLawsuitWork';
 const DEV_TAP_TARGET = 7;
 const DEV_TAP_RESET_MS = 2500;
 const SETUP_PAGE_URL = '../setup/setup.html';
@@ -56,6 +59,9 @@ const checkUpdateButton = document.getElementById('checkUpdateButton');
 const downloadUpdateLink = document.getElementById('downloadUpdateLink');
 
 // Разработчикам
+const devAllowSettingsInput = document.getElementById('devAllowSettings');
+const devBypassJudgeCheckInput = document.getElementById('devBypassJudgeCheck');
+const devAllowLawsuitWorkInput = document.getElementById('devAllowLawsuitWork');
 const disableDevModeButton = document.getElementById('disableDevModeButton');
 
 // Тост
@@ -66,6 +72,9 @@ let toastTimer = null;
 // Состояние настройки и режима разработчика
 let isConfigured = false;
 let devModeEnabled = false;
+let devAllowSettings = false;
+let devBypassJudgeCheck = false;
+let devAllowLawsuitWork = false;
 let devTapCount = 0;
 let devTapTimer = null;
 
@@ -79,6 +88,10 @@ function checkIsConfigured(result) {
   );
 }
 
+function canAccessSettings() {
+  return isConfigured || (devModeEnabled && devAllowSettings);
+}
+
 function redirectToSetup() {
   window.location.replace(SETUP_PAGE_URL);
 }
@@ -88,14 +101,70 @@ function setDevMode(enabled) {
   if (devNavItem) {
     devNavItem.hidden = !devModeEnabled;
   }
+  if (!devModeEnabled) {
+    devAllowSettings = false;
+    devBypassJudgeCheck = false;
+    devAllowLawsuitWork = false;
+    if (devAllowSettingsInput) {
+      devAllowSettingsInput.checked = false;
+    }
+    if (devBypassJudgeCheckInput) {
+      devBypassJudgeCheckInput.checked = false;
+    }
+    if (devAllowLawsuitWorkInput) {
+      devAllowLawsuitWorkInput.checked = false;
+    }
+  }
 }
 
 function saveDevMode(enabled) {
   setDevMode(enabled);
   if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-    chrome.storage.local.set({ [DEV_MODE_STORAGE_KEY]: devModeEnabled });
+    const payload = { [DEV_MODE_STORAGE_KEY]: devModeEnabled };
+    if (!devModeEnabled) {
+      payload[DEV_ALLOW_SETTINGS_KEY] = false;
+      payload[DEV_BYPASS_JUDGE_CHECK_KEY] = false;
+      payload[DEV_ALLOW_LAWSUIT_WORK_KEY] = false;
+    }
+    chrome.storage.local.set(payload);
   }
 }
+
+devAllowSettingsInput?.addEventListener('change', (event) => {
+  devAllowSettings = event.target.checked;
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.set({ [DEV_ALLOW_SETTINGS_KEY]: devAllowSettings });
+  }
+  showToast(
+    devAllowSettings
+      ? 'Настройки разблокированы'
+      : 'Блокировка настроек восстановлена'
+  );
+});
+
+devBypassJudgeCheckInput?.addEventListener('change', (event) => {
+  devBypassJudgeCheck = event.target.checked;
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.set({ [DEV_BYPASS_JUDGE_CHECK_KEY]: devBypassJudgeCheck });
+  }
+  showToast(
+    devBypassJudgeCheck
+      ? 'Обход проверки судьи включён'
+      : 'Обход проверки судьи выключен'
+  );
+});
+
+devAllowLawsuitWorkInput?.addEventListener('change', (event) => {
+  devAllowLawsuitWork = event.target.checked;
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    chrome.storage.local.set({ [DEV_ALLOW_LAWSUIT_WORK_KEY]: devAllowLawsuitWork });
+  }
+  showToast(
+    devAllowLawsuitWork
+      ? 'Работа с исками без элементов управления включена'
+      : 'Работа с исками без элементов управления выключена'
+  );
+});
 
 function formatRemainingTaps(count) {
   if (count === 1) return '1 нажатие';
@@ -410,13 +479,13 @@ syncTimeZoneButton?.addEventListener('click', () => {
 });
 
 function switchSection(sectionId) {
-  if (PROTECTED_SECTIONS.has(sectionId) && !isConfigured) {
+  if (PROTECTED_SECTIONS.has(sectionId) && !canAccessSettings()) {
     redirectToSetup();
     return false;
   }
 
   const isLockedDev = sectionId === 'developer' && !devModeEnabled;
-  const fallback = isConfigured ? 'profile' : 'about';
+  const fallback = canAccessSettings() ? 'profile' : 'about';
   const target = sections[sectionId] && !isLockedDev ? sectionId : fallback;
 
   navItems.forEach((item) => {
@@ -572,7 +641,10 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       'themeMode',
       'accentColor',
       UPDATE_CACHE_KEY,
-      DEV_MODE_STORAGE_KEY
+      DEV_MODE_STORAGE_KEY,
+      DEV_ALLOW_SETTINGS_KEY,
+      DEV_BYPASS_JUDGE_CHECK_KEY,
+      DEV_ALLOW_LAWSUIT_WORK_KEY
     ],
     (result) => {
       if (chrome.runtime.lastError) {
@@ -581,15 +653,30 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       }
 
       isConfigured = checkIsConfigured(result);
+      devAllowSettings = Boolean(result[DEV_ALLOW_SETTINGS_KEY]);
+      devBypassJudgeCheck = Boolean(result[DEV_BYPASS_JUDGE_CHECK_KEY]);
+      devAllowLawsuitWork = Boolean(result[DEV_ALLOW_LAWSUIT_WORK_KEY]);
       setDevMode(result[DEV_MODE_STORAGE_KEY]);
+
+      if (devAllowSettingsInput) {
+        devAllowSettingsInput.checked = devModeEnabled && devAllowSettings;
+      }
+
+      if (devBypassJudgeCheckInput) {
+        devBypassJudgeCheckInput.checked = devModeEnabled && devBypassJudgeCheck;
+      }
+
+      if (devAllowLawsuitWorkInput) {
+        devAllowLawsuitWorkInput.checked = devModeEnabled && devAllowLawsuitWork;
+      }
 
       const currentHash = window.location.hash.replace('#', '');
       if (!currentHash || PROTECTED_SECTIONS.has(currentHash)) {
-        if (!isConfigured) {
+        if (!canAccessSettings()) {
           redirectToSetup();
           return;
         }
-      } else if (!sections[currentHash] && !isConfigured) {
+      } else if (!sections[currentHash] && !canAccessSettings()) {
         redirectToSetup();
         return;
       }
@@ -615,7 +702,7 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       }
 
       if (currentHash === 'developer') {
-        switchSection(devModeEnabled ? 'developer' : isConfigured ? 'profile' : 'about');
+        switchSection(devModeEnabled ? 'developer' : canAccessSettings() ? 'profile' : 'about');
       } else if (currentHash && sections[currentHash]) {
         switchSection(currentHash);
       } else {
@@ -632,7 +719,7 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
 window.addEventListener('hashchange', () => {
   const nextHash = window.location.hash.replace('#', '');
   if (!nextHash) {
-    if (!isConfigured) {
+    if (!canAccessSettings()) {
       redirectToSetup();
       return;
     }

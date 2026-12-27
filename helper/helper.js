@@ -618,12 +618,8 @@
     chrome.runtime.sendMessage({ action: 'openSettingsAbout' });
   });
 
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === 'local' && changes.updateCheckCache) {
-      renderUpdateIndicator(changes.updateCheckCache.newValue);
-    }
-  });
-
+  let devModeEnabled = false;
+  let devAllowLawsuitWork = false;
   let savedUserName = '';
   let savedUserNickName = '';
   let savedUserSignature = '';
@@ -640,6 +636,36 @@
   let draftEstablishedText = '';
   let draftRulingItems = ['', '', ''];
   let activeRulingPickerIndex = null;
+
+  const isDevLawsuitThread = () => {
+    const html = document.documentElement;
+    return (
+      devModeEnabled &&
+      devAllowLawsuitWork &&
+      html.dataset.template === 'thread_view' &&
+      html.dataset.containerKey === 'node-3395'
+    );
+  };
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== 'local') return;
+
+    if (changes.updateCheckCache) {
+      renderUpdateIndicator(changes.updateCheckCache.newValue);
+    }
+
+    if (changes.devModeEnabled || changes.devAllowLawsuitWork) {
+      if (changes.devModeEnabled) {
+        devModeEnabled = Boolean(changes.devModeEnabled.newValue);
+      }
+      if (changes.devAllowLawsuitWork) {
+        devAllowLawsuitWork = Boolean(changes.devAllowLawsuitWork.newValue);
+      }
+      if (!panelBody.hidden) {
+        updatePanelContext(savedUserName);
+      }
+    }
+  });
 
   const animatePanelBody = () => {
     panelBody.classList.remove('panel-view-enter');
@@ -1584,7 +1610,7 @@
       window.location.pathname.includes('/threads/') &&
       Boolean(document.querySelector('[name^="gazar_judge_"]'));
 
-    if (isJudgeLawsuitThread) {
+    if (isJudgeLawsuitThread || isDevLawsuitThread()) {
       lawsuitParticipants = extractLawsuitParticipants();
       if (activeLawsuitAction) {
         renderLawsuitSubScreen(activeLawsuitAction);
@@ -1680,13 +1706,17 @@
         'userTimeZone',
         'stickBottom',
         'panelOpen',
-        'updateCheckCache'
+        'updateCheckCache',
+        'devModeEnabled',
+        'devAllowLawsuitWork'
       ],
       resolve
     );
   });
 
   Promise.all([waitForAllCss, loadStorage]).then(([, result]) => {
+    devModeEnabled = Boolean(result.devModeEnabled);
+    devAllowLawsuitWork = Boolean(result.devAllowLawsuitWork);
     savedUserNickName = result.userNickName || '';
     savedUserSignature = result.userSignature || '';
     savedUserTimeZone = result.userTimeZone || '';

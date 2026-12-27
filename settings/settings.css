@@ -863,6 +863,52 @@ body.settings-page .section-header {
   transform: scale(0.97);
 }
 
+/* Раздел «Разработчикам» */
+.dev-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dev-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 -12px;
+  padding: 12px;
+  border-radius: var(--md-shape-md);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color var(--md-dur-short-3) var(--md-ease-standard);
+}
+
+.dev-option-row:hover {
+  background: color-mix(in srgb, var(--on-surface, #1d1b20) 6%, transparent);
+}
+
+.dev-option-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dev-option-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--on-surface, #1d1b20);
+}
+
+.dev-option-desc {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant, #49454f);
+}
+
 .card-divider {
   margin: 28px 0 20px;
 }
