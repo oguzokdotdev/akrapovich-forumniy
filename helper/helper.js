@@ -31,8 +31,25 @@
 
   const FD_POST_THREAD_URL = 'https://forum.arizona-rp.com/forums/1532/post-thread';
   const FD_PENDING_STORAGE_KEY = 'pendingFdPost';
+  const TRANSFER_FD_POST_THREAD_URL = 'https://forum.arizona-rp.com/forums/3395/post-thread';
+  const TRANSFER_FD_PENDING_STORAGE_KEY = 'pendingTransferFdPost';
 
   const isFdPostThreadPage = () => /\/forums\/1532\/post-thread\/?$/i.test(window.location.pathname);
+  const isTransferFdPostThreadPage = () => /\/forums\/3395\/post-thread\/?$/i.test(window.location.pathname);
+
+  const normalizeArizonaThreadUrl = (raw) => {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return null;
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const parsed = new URL(withProtocol);
+      if (!/^(www\.)?forum\.arizona-rp\.com$/i.test(parsed.hostname)) return null;
+      if (!/^\/threads\/[^/]+/i.test(parsed.pathname)) return null;
+      return parsed.href;
+    } catch (e) {
+      return null;
+    }
+  };
 
   const tasks = [
     'Браться за новые дела',
@@ -1018,11 +1035,15 @@ const fdArticleCategories = [
   let savedUserNickName = '';
   let savedUserPosition = '';
   let savedUserSignature = '';
+  let savedUserContactType = 'discord';
+  let savedUserContactValue = '';
   let savedUserTimeZone = '';
   let isCreatingFederalCase = false;
   let activeFederalCaseTab = 'info';
   let activeFdSubScreen = null;
   let fdDraft = createEmptyFdDraft();
+  let isTransferringFederalCase = false;
+  let transferFdDraft = { lawsuitNumber: '', caseUrl: '', additionalInfo: '' };
   let activeLawsuitAction = null;
   let activeProceedingAction = null;
   let activeVerdictAction = null;
@@ -1056,6 +1077,8 @@ const fdArticleCategories = [
     if (
       changes.userOrganization ||
       changes.userPosition ||
+      changes.userContactType ||
+      changes.userContactValue ||
       changes.devModeEnabled ||
       changes.devAllowLawsuitWork
     ) {
@@ -1065,9 +1088,17 @@ const fdArticleCategories = [
         activeFederalCaseTab = 'info';
         activeFdSubScreen = null;
         fdDraft = createEmptyFdDraft();
+        isTransferringFederalCase = false;
+        transferFdDraft = { lawsuitNumber: '', caseUrl: '', additionalInfo: '' };
       }
       if (changes.userPosition) {
         savedUserPosition = changes.userPosition.newValue || '';
+      }
+      if (changes.userContactType) {
+        savedUserContactType = changes.userContactType.newValue === 'vk' ? 'vk' : 'discord';
+      }
+      if (changes.userContactValue) {
+        savedUserContactValue = changes.userContactValue.newValue || '';
       }
       if (changes.devModeEnabled) {
         devModeEnabled = Boolean(changes.devModeEnabled.newValue);
@@ -1833,6 +1864,158 @@ const renderFdArticlePicker = (rowIndex) => {
     const createFederalCaseBtn = panelBody.querySelector('#createFederalCaseBtn');
     createFederalCaseBtn.addEventListener('click', () => {
       renderCreateFederalCaseMenu();
+    });
+
+    animatePanelBody();
+  };
+
+  const renderLawsuitsFbiMenu = (userName) => {
+    isTransferringFederalCase = false;
+    addBtn.hidden = true;
+    backBtn.hidden = true;
+    titleEl.textContent = `Привет, ${userName}!`;
+
+    panelBody.innerHTML = `
+      <button type="button" class="proceedings-tile fbi-create-card" id="transferFederalCaseBtn">
+        <span class="proceedings-tile-icon" aria-hidden="true">
+          <i class="md-icon md-icon--lg">send</i>
+        </span>
+        <span class="proceedings-tile-label">Передать федеральное дело</span>
+      </button>
+    `;
+
+    panelBody.querySelector('#transferFederalCaseBtn').addEventListener('click', () => {
+      renderTransferFederalCaseForm();
+    });
+
+    animatePanelBody();
+  };
+
+  const renderTransferFederalCaseForm = () => {
+    isTransferringFederalCase = true;
+    addBtn.hidden = true;
+    backBtn.hidden = false;
+    titleEl.textContent = 'Передача федерального дела';
+
+    const isPostThread = isTransferFdPostThreadPage();
+    const actionIcon = isPostThread ? 'content_paste_go' : 'send';
+    const actionLabel = isPostThread ? 'Вставить текст' : 'Передать';
+
+    panelBody.innerHTML = `
+      <form class="akra-form" id="transferFdForm" autocomplete="off">
+        <div class="md-field md-field--floating">
+          <input
+            type="text"
+            class="md-input"
+            id="transferLawsuitNumber"
+            placeholder=" "
+            value="${escapeAttr(transferFdDraft.lawsuitNumber)}"
+          >
+          <label class="md-field-label" for="transferLawsuitNumber">Номер искового заявления</label>
+        </div>
+
+        <div class="md-field md-field--floating">
+          <input
+            type="text"
+            class="md-input"
+            id="transferCaseUrl"
+            placeholder=" "
+            value="${escapeAttr(transferFdDraft.caseUrl)}"
+          >
+          <label class="md-field-label" for="transferCaseUrl">Ссылка</label>
+        </div>
+
+        <div class="md-field md-field--floating">
+          <input
+            type="text"
+            class="md-input"
+            id="transferAdditionalInfo"
+            placeholder=" "
+            value="${escapeAttr(transferFdDraft.additionalInfo)}"
+          >
+          <label class="md-field-label" for="transferAdditionalInfo">Дополнительная информация</label>
+        </div>
+
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="transferSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">${actionIcon}</i>
+          <span>${actionLabel}</span>
+        </button>
+      </form>
+    `;
+
+    const form = panelBody.querySelector('#transferFdForm');
+    const numInput = form.querySelector('#transferLawsuitNumber');
+    const urlInput = form.querySelector('#transferCaseUrl');
+    const extraInput = form.querySelector('#transferAdditionalInfo');
+    const urlField = urlInput.closest('.md-field');
+    const submitBtn = form.querySelector('#transferSubmitBtn');
+
+    numInput.addEventListener('input', () => {
+      transferFdDraft.lawsuitNumber = numInput.value;
+    });
+    urlInput.addEventListener('input', () => {
+      transferFdDraft.caseUrl = urlInput.value;
+      urlField.classList.remove('is-invalid');
+    });
+    extraInput.addEventListener('input', () => {
+      transferFdDraft.additionalInfo = extraInput.value;
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const normalizedUrl = normalizeArizonaThreadUrl(urlInput.value);
+      if (!normalizedUrl) {
+        urlField.classList.add('is-invalid');
+        urlInput.focus();
+        return;
+      }
+
+      const templates = globalThis.AkrapovichTemplates;
+      if (!templates?.buildTransferFederalCase) {
+        console.error('Акрапович: templates.js не загружен или buildTransferFederalCase недоступен');
+        return;
+      }
+
+      const payload = templates.buildTransferFederalCase({
+        lawsuitNumber: numInput.value,
+        caseUrl: normalizedUrl,
+        additionalInfo: extraInput.value,
+        agentName: savedUserNickName || savedUserName,
+        agentPosition: savedUserPosition,
+        contactType: savedUserContactType,
+        contactValue: savedUserContactValue,
+        signature: savedUserSignature
+      });
+
+      const submitIcon = submitBtn.querySelector('.md-icon');
+      const submitText = submitBtn.querySelector('span');
+      submitBtn.disabled = true;
+
+      if (isTransferFdPostThreadPage()) {
+        const status = await insertFdCase(payload);
+
+        if (status === 'inserted') {
+          submitIcon.textContent = 'check';
+          submitText.textContent = 'Вставлено';
+        } else if (status === 'copied') {
+          submitIcon.textContent = 'content_copy';
+          submitText.textContent = 'Скопировано';
+        } else {
+          submitIcon.textContent = 'error';
+          submitText.textContent = 'Редактор не найден';
+        }
+
+        setTimeout(() => {
+          submitIcon.textContent = actionIcon;
+          submitText.textContent = actionLabel;
+          submitBtn.disabled = false;
+        }, 1500);
+      } else {
+        chrome.storage.local.set({ [TRANSFER_FD_PENDING_STORAGE_KEY]: payload }, () => {
+          window.location.href = TRANSFER_FD_POST_THREAD_URL;
+        });
+      }
     });
 
     animatePanelBody();
@@ -2717,6 +2900,8 @@ const renderFdArticlePicker = (rowIndex) => {
       renderCreateFederalCaseMenu();
     } else if (isCreatingFederalCase) {
       renderBureauArchiveMenu(savedUserName);
+    } else if (isTransferringFederalCase) {
+      renderLawsuitsFbiMenu(savedUserName);
     } else if (selectedOrgSphere) {
       renderOrganizationPicker();
     } else if (isSelectingOrganization) {
@@ -2752,6 +2937,7 @@ const renderFdArticlePicker = (rowIndex) => {
       draftRulingItems = ['', '', ''];
 
       if (isBureauArchiveSection) {
+        isTransferringFederalCase = false;
         if (isCreatingFederalCase) {
           if (activeFdSubScreen?.type === 'timecodes') {
             renderFdTimecodesScreen(activeFdSubScreen.materialIndex);
@@ -2766,7 +2952,20 @@ const renderFdArticlePicker = (rowIndex) => {
         return;
       }
 
+      if (isLawsuitsSection) {
+        isCreatingFederalCase = false;
+        activeFederalCaseTab = 'info';
+        activeFdSubScreen = null;
+        if (isTransferringFederalCase) {
+          renderTransferFederalCaseForm();
+        } else {
+          renderLawsuitsFbiMenu(userName);
+        }
+        return;
+      }
+
       isCreatingFederalCase = false;
+      isTransferringFederalCase = false;
       activeFederalCaseTab = 'info';
       activeFdSubScreen = null;
       addBtn.hidden = true;
@@ -2774,13 +2973,14 @@ const renderFdArticlePicker = (rowIndex) => {
       titleEl.textContent = `Привет, ${userName}!`;
       panelBody.innerHTML = `
         <div class="panel-empty-state">
-          Откройте раздел «Архив Бюро».
+          Откройте раздел «Архив Бюро» или «Судебные иски».
         </div>
       `;
       return;
     }
 
     isCreatingFederalCase = false;
+    isTransferringFederalCase = false;
     activeFederalCaseTab = 'info';
     activeFdSubScreen = null;
 
@@ -2880,13 +3080,16 @@ const renderFdArticlePicker = (rowIndex) => {
         'userNickName',
         'userPosition',
         'userSignature',
+        'userContactType',
+        'userContactValue',
         'userTimeZone',
         'stickBottom',
         'panelOpen',
         'updateCheckCache',
         'devModeEnabled',
         'devAllowLawsuitWork',
-        FD_PENDING_STORAGE_KEY
+        FD_PENDING_STORAGE_KEY,
+        TRANSFER_FD_PENDING_STORAGE_KEY
       ],
       resolve
     );
@@ -2899,6 +3102,8 @@ const renderFdArticlePicker = (rowIndex) => {
     savedUserNickName = result.userNickName || '';
     savedUserPosition = result.userPosition || '';
     savedUserSignature = result.userSignature || '';
+    savedUserContactType = result.userContactType === 'vk' ? 'vk' : 'discord';
+    savedUserContactValue = result.userContactValue || '';
     savedUserTimeZone = result.userTimeZone || '';
 
     renderUpdateIndicator(result.updateCheckCache);
@@ -2948,6 +3153,23 @@ const renderFdArticlePicker = (rowIndex) => {
       ).then((ready) => {
         if (ready) {
           insertFdCase(pendingFd);
+        }
+      });
+    }
+
+    // Автоматическая подстановка передачи ФД после редиректа с /forums/3395 на /forums/3395/post-thread
+    const pendingTransferFd = result[TRANSFER_FD_PENDING_STORAGE_KEY];
+    if (isTransferFdPostThreadPage() && pendingTransferFd?.bbcode) {
+      chrome.storage.local.remove(TRANSFER_FD_PENDING_STORAGE_KEY);
+      waitFor(
+        () =>
+          document.querySelector('textarea[name="message"]') ||
+          document.querySelector('button.fr-command[data-cmd="xfBbCode"]'),
+        5000,
+        100
+      ).then((ready) => {
+        if (ready) {
+          insertFdCase(pendingTransferFd);
         }
       });
     }

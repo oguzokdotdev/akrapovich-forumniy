@@ -495,6 +495,48 @@ ${descriptionBlock}[/B][/FONT]
 [B]Подпись:[/B] ${sig}[/FONT][/B][/RIGHT][/td]
 [/TR]
 [/TABLE]`;
+    return { title, bbcode };
+  };
+
+  // Сборка заголовка и BBCode для передачи ФД в суд
+  const buildTransferFederalCase = ({
+    lawsuitNumber = '',
+    caseUrl = '',
+    additionalInfo = '',
+    agentName = '',
+    agentPosition = '',
+    contactType = 'discord',
+    contactValue = '',
+    signature = ''
+  } = {}) => {
+    const msk = getMskDateParts();
+    const num = String(lawsuitNumber || '').trim();
+    const url = String(caseUrl || '').trim();
+    const extra = String(additionalInfo || '').trim();
+    const pos = String(agentPosition || '').trim();
+    const name = formatRpName(agentName);
+    const positionAndName = [pos, name].filter(Boolean).join(' ') || 'Должность Имя Фамилия';
+    const sig = String(signature || '').trim();
+
+    const contactTag = contactType === 'vk' ? 'VK' : 'Discord';
+    const contactVal = String(contactValue || '').trim();
+    const contactLine = contactVal
+      ? `Контактные данные [${contactTag}]: ${contactVal}`
+      : `Контактные данные [${contactTag}]:`;
+
+    const linkBb = url ? `[URL='${url}']${url}[/URL]` : '';
+    const extraLine = extra ? ` ${extra}` : '';
+
+    const title = `Исковое заявление №${num}`;
+
+    const bbcode = `[CENTER][SIZE=5][FONT=courier new]Исковое заявление №${num}[/FONT]
+[/SIZE][/CENTER]
+[SIZE=5][FONT=courier new]Я, сотрудник государственного правоохранительного органа штата Туксон, [U]${positionAndName}[/U], передаю федеральное дело - [I]${linkBb}[/I].
+Дополнительная информация о федеральном деле:${extraLine}
+${contactLine}
+[/FONT][/SIZE]
+[RIGHT][SIZE=5][FONT=courier new]Дата: ${msk.dateStr}
+Подпись: ${sig}[/FONT][/SIZE][/RIGHT]`;
 
     return { title, bbcode };
   };
@@ -510,6 +552,7 @@ ${descriptionBlock}[/B][/FONT]
     buildRequestExplanation,
     buildScheduleHearing,
     buildVerdict,
-    buildFederalCase
+    buildFederalCase,
+    buildTransferFederalCase
   };
 })();
