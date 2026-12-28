@@ -29,6 +29,7 @@
 
 - Гайд №1. Установка расширения - [link](https://t.me/akrapovich_forumniy/7?comment=7)
 - Гайд №2. Первоначальная настройка - [link](https://t.me/akrapovich_forumniy/7?comment=8)
+- Гайд №3. Обновление расширения - [link](https://t.me/akrapovich_forumniy/7?comment=25)
 
 ## 🐞 Тут баг!
 
