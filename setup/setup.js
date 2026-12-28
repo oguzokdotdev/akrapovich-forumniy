@@ -31,6 +31,13 @@ const signatureField = document.getElementById('userSignatureField');
 const signatureInput = document.getElementById('userSignature');
 const signatureError = document.getElementById('userSignatureError');
 
+const contactSection = document.getElementById('userContactSection');
+const contactTypeInputs = document.querySelectorAll('input[name="userContactType"]');
+const contactValueField = document.getElementById('userContactValueField');
+const contactValueInput = document.getElementById('userContactValue');
+const contactValueLabel = document.getElementById('userContactValueLabel');
+const contactValueError = document.getElementById('userContactValueError');
+
 const timeZoneField = document.getElementById('userTimeZoneField');
 const timeZoneSelect = document.getElementById('userTimeZone');
 const timeZoneError = document.getElementById('userTimeZoneError');
@@ -70,14 +77,30 @@ verificationStatus.setAttribute('aria-live', 'polite');
 verificationForm.insertAdjacentElement('afterend', verificationStatus);
 
 
-// Показываем поле должности только для ФБР
+function getSelectedContactType() {
+  const checked = Array.from(contactTypeInputs).find((input) => input.checked);
+  return checked?.value === 'vk' ? 'vk' : 'discord';
+}
+
+function setSelectedContactType(type) {
+  const normalized = type === 'vk' ? 'vk' : 'discord';
+  contactTypeInputs.forEach((input) => {
+    input.checked = input.value === normalized;
+  });
+  contactValueLabel.textContent = normalized === 'vk' ? 'Ссылка на VK' : 'Ваш Discord';
+}
+
+// Показываем поля должности и контактных данных только для ФБР
 function updatePositionFieldVisibility() {
   const isFbi = selectedOrganization === 'fbi';
   positionField.hidden = !isFbi;
   positionInput.required = isFbi;
+  contactSection.hidden = !isFbi;
+  contactValueInput.required = isFbi;
 
   if (!isFbi) {
     clearFieldError(positionField, positionError);
+    clearFieldError(contactValueField, contactValueError);
   }
 }
 
@@ -128,6 +151,7 @@ function clearAllErrors() {
   clearFieldError(nickNameField, nickNameError, nickNameHelper);
   clearFieldError(positionField, positionError);
   clearFieldError(signatureField, signatureError);
+  clearFieldError(contactValueField, contactValueError);
   clearFieldError(timeZoneField, timeZoneError);
   status.textContent = '';
 }
@@ -137,6 +161,13 @@ nameInput.addEventListener('input', () => clearFieldError(nameField, nameError))
 nickNameInput.addEventListener('input', () => clearFieldError(nickNameField, nickNameError, nickNameHelper));
 positionInput.addEventListener('input', () => clearFieldError(positionField, positionError));
 signatureInput.addEventListener('input', () => clearFieldError(signatureField, signatureError));
+contactValueInput.addEventListener('input', () => clearFieldError(contactValueField, contactValueError));
+contactTypeInputs.forEach((input) => {
+  input.addEventListener('change', () => {
+    setSelectedContactType(input.value);
+    clearFieldError(contactValueField, contactValueError);
+  });
+});
 timeZoneSelect.addEventListener('change', () => clearFieldError(timeZoneField, timeZoneError));
 verificationUrlInput.addEventListener('input', () => clearFieldError(verificationUrlField, verificationUrlError));
 
@@ -256,6 +287,8 @@ chrome.storage.local.get(
     'userNickName',
     'userPosition',
     'userSignature',
+    'userContactType',
+    'userContactValue',
     'userTimeZone',
     'setupCompleted'
   ],
@@ -291,6 +324,12 @@ chrome.storage.local.get(
       signatureInput.value = result.userSignature;
     }
 
+    setSelectedContactType(result.userContactType || 'discord');
+
+    if (result.userContactValue) {
+      contactValueInput.value = result.userContactValue;
+    }
+
     populateTimeZones(
       result.userTimeZone || detectTimeZone()
     );
@@ -302,7 +341,8 @@ chrome.storage.local.get(
       Boolean(result.userNickName) &&
       Boolean(result.userSignature) &&
       Boolean(result.userTimeZone) &&
-      (result.userOrganization !== 'fbi' || Boolean(result.userPosition));
+      (result.userOrganization !== 'fbi' ||
+        (Boolean(result.userPosition) && Boolean(result.userContactValue)));
 
     if (isConfigured) {
       introTitle.textContent =
@@ -361,6 +401,8 @@ setupForm.addEventListener('submit', async (event) => {
   const userNickName = nickNameInput.value.trim();
   const userPosition = isFbi ? positionInput.value.trim() : '';
   const userSignature = signatureInput.value.trim();
+  const userContactType = isFbi ? getSelectedContactType() : '';
+  const userContactValue = isFbi ? contactValueInput.value.trim() : '';
   const userTimeZone = timeZoneSelect.value;
 
   let firstInvalidInput = null;
@@ -401,6 +443,15 @@ setupForm.addEventListener('submit', async (event) => {
     firstInvalidInput = firstInvalidInput || signatureInput;
   }
 
+  if (isFbi && !userContactValue) {
+    setFieldError(
+      contactValueField,
+      contactValueError,
+      userContactType === 'vk' ? 'Укажите ссылку на VK.' : 'Укажите ваш Discord.'
+    );
+    firstInvalidInput = firstInvalidInput || contactValueInput;
+  }
+
   if (!userTimeZone) {
     setFieldError(timeZoneField, timeZoneError, 'Выберите часовой пояс.');
     firstInvalidInput = firstInvalidInput || timeZoneSelect;
@@ -417,6 +468,8 @@ setupForm.addEventListener('submit', async (event) => {
       userNickName,
       userPosition,
       userSignature,
+      userContactType,
+      userContactValue,
       userTimeZone,
 
       // Для ФБР проверка прав судьи не требуется

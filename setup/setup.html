@@ -184,6 +184,48 @@
           <span class="error" id="userSignatureError" hidden></span>
         </div>
 
+        <div id="userContactSection" class="contact-section" hidden>
+          <div class="md-divider" role="separator"></div>
+
+          <div class="contact-section-title">Контактные данные</div>
+
+          <div class="md-radio-group" role="radiogroup" aria-label="Способ связи">
+            <label class="md-radio">
+              <input
+                type="radio"
+                class="md-radio-input"
+                name="userContactType"
+                value="discord"
+                checked
+              >
+              <span class="md-radio-control" aria-hidden="true"></span>
+              <span class="md-radio-label">Discord</span>
+            </label>
+
+            <label class="md-radio">
+              <input
+                type="radio"
+                class="md-radio-input"
+                name="userContactType"
+                value="vk"
+              >
+              <span class="md-radio-control" aria-hidden="true"></span>
+              <span class="md-radio-label">ВКонтакте</span>
+            </label>
+          </div>
+
+          <div id="userContactValueField" class="field label border">
+            <input
+              type="text"
+              id="userContactValue"
+              name="userContactValue"
+              autocomplete="off"
+            >
+            <label for="userContactValue" id="userContactValueLabel">Discord</label>
+            <span class="error" id="userContactValueError" hidden></span>
+          </div>
+        </div>
+
         <div id="userTimeZoneField" class="field label suffix border">
           <select id="userTimeZone" name="userTimeZone">
             <option value="">Определяем часовой пояс...</option>

@@ -307,3 +307,17 @@ form .field {
   margin: 0 0 32px;
   color: var(--on-surface-variant, #49454f);
 }
+
+.contact-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--on-surface-variant, #49454f);
+}

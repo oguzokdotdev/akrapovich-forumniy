@@ -485,3 +485,109 @@
   line-height: 20px;
   letter-spacing: 0.1px;
 }
+
+/* M3 Radio Button (20x20 outer ring, 10x10 dot, 40x40 state layer) */
+.md-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.md-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px 0 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.md-radio-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.md-radio-control {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--md-shape-full);
+  border: 2px solid var(--on-surface-variant, #49454f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color var(--md-dur-short-3) var(--md-ease-standard);
+}
+
+.md-radio-control::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-shape-full);
+  transform: translate(-50%, -50%);
+  background-color: transparent;
+  pointer-events: none;
+  transition: background-color var(--md-dur-short-3) var(--md-ease-standard);
+}
+
+.md-radio-control::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: var(--md-shape-full);
+  background-color: var(--primary, #6750a4);
+  transform: scale(0);
+  transition: transform var(--md-dur-short-4) var(--md-ease-standard);
+}
+
+.md-radio-label {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--on-surface, #1d1b20);
+}
+
+.md-radio-input:checked + .md-radio-control {
+  border-color: var(--primary, #6750a4);
+}
+
+.md-radio-input:checked + .md-radio-control::after {
+  transform: scale(1);
+}
+
+.md-radio:hover .md-radio-input:not(:disabled) + .md-radio-control::before {
+  background-color: color-mix(in srgb, var(--on-surface, #1d1b20) 8%, transparent);
+}
+
+.md-radio:hover .md-radio-input:checked:not(:disabled) + .md-radio-control::before {
+  background-color: color-mix(in srgb, var(--primary, #6750a4) 8%, transparent);
+}
+
+.md-radio:active .md-radio-input:not(:disabled) + .md-radio-control::before {
+  background-color: color-mix(in srgb, var(--on-surface, #1d1b20) 12%, transparent);
+}
+
+.md-radio:active .md-radio-input:checked:not(:disabled) + .md-radio-control::before {
+  background-color: color-mix(in srgb, var(--primary, #6750a4) 12%, transparent);
+}
+
+.md-radio-input:focus-visible + .md-radio-control {
+  outline: 2px solid var(--primary, #6750a4);
+  outline-offset: 3px;
+}
+
+.md-radio:has(.md-radio-input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
