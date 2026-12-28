@@ -186,6 +186,57 @@
               </div>
             </div>
 
+            <div id="userContactSection" hidden>
+              <div class="md-divider card-divider" aria-hidden="true"></div>
+
+              <div class="custom-block">
+                <div class="custom-block-head">
+                  <span class="custom-block-title">Контактные данные</span>
+                  <span class="custom-block-subtitle">Подставляются при передаче федерального дела в суд</span>
+                </div>
+
+                <div class="contact-settings-grid">
+                  <div class="md-radio-group" role="radiogroup" aria-label="Способ связи">
+                    <label class="md-radio">
+                      <input
+                        type="radio"
+                        class="md-radio-input"
+                        name="userContactType"
+                        value="discord"
+                        checked
+                      >
+                      <span class="md-radio-control" aria-hidden="true"></span>
+                      <span class="md-radio-label">Discord</span>
+                    </label>
+
+                    <label class="md-radio">
+                      <input
+                        type="radio"
+                        class="md-radio-input"
+                        name="userContactType"
+                        value="vk"
+                      >
+                      <span class="md-radio-control" aria-hidden="true"></span>
+                      <span class="md-radio-label">ВКонтакте</span>
+                    </label>
+                  </div>
+
+                  <div class="md-field">
+                    <label class="md-field-label" for="userContactValue" id="userContactValueLabel">Discord</label>
+                    <input
+                      id="userContactValue"
+                      name="userContactValue"
+                      class="md-input"
+                      type="text"
+                      placeholder="Например, username"
+                      autocomplete="off"
+                    >
+                    <span class="md-field-hint" id="userContactValueHint">Имя пользователя в Discord</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="md-divider card-divider" aria-hidden="true"></div>
 
             <div class="card-actions">

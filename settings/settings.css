@@ -398,6 +398,13 @@ body.settings-page .section-header {
   grid-column: 1 / -1;
 }
 
+.contact-settings-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px 28px;
+}
+
 .timezone-control-row {
   display: flex;
   align-items: center;
@@ -998,7 +1005,8 @@ body.settings-page .section-header {
     padding: 28px 20px 40px;
   }
 
-  .fields-grid {
+  .fields-grid,
+  .contact-settings-grid {
     grid-template-columns: 1fr;
   }
 }

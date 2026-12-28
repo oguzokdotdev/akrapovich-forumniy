@@ -34,11 +34,16 @@ const profileForm = document.getElementById('profileForm');
 const resetProfileButton = document.getElementById('resetButton');
 const syncTimeZoneButton = document.getElementById('syncTimeZoneButton');
 const userPositionField = document.getElementById('userPositionField');
+const userContactSection = document.getElementById('userContactSection');
+const contactTypeInputs = Array.from(document.querySelectorAll('input[name="userContactType"]'));
+const userContactValueLabel = document.getElementById('userContactValueLabel');
+const userContactValueHint = document.getElementById('userContactValueHint');
 const profileFields = {
   userName: document.getElementById('userName'),
   userNickName: document.getElementById('userNickName'),
   userPosition: document.getElementById('userPosition'),
   userSignature: document.getElementById('userSignature'),
+  userContactValue: document.getElementById('userContactValue'),
   userTimeZone: document.getElementById('userTimeZone')
 };
 
@@ -82,6 +87,34 @@ let devAllowLawsuitWork = false;
 let devTapCount = 0;
 let devTapTimer = null;
 
+function getSelectedContactType() {
+  const checked = contactTypeInputs.find((input) => input.checked);
+  return checked?.value === 'vk' ? 'vk' : 'discord';
+}
+
+function setSelectedContactType(type) {
+  const normalized = type === 'vk' ? 'vk' : 'discord';
+  contactTypeInputs.forEach((input) => {
+    input.checked = input.value === normalized;
+  });
+
+  if (normalized === 'vk') {
+    userContactValueLabel.textContent = 'ВКонтакте';
+    profileFields.userContactValue.placeholder = 'Например, https://vk.com/id123456';
+    userContactValueHint.textContent = 'Ссылка на страницу ВКонтакте';
+  } else {
+    userContactValueLabel.textContent = 'Discord';
+    profileFields.userContactValue.placeholder = 'Например, username';
+    userContactValueHint.textContent = 'Имя пользователя или тег в Discord';
+  }
+}
+
+contactTypeInputs.forEach((input) => {
+  input.addEventListener('change', () => {
+    setSelectedContactType(input.value);
+  });
+});
+
 function checkIsConfigured(result) {
   return (
     result.setupCompleted === true &&
@@ -89,7 +122,8 @@ function checkIsConfigured(result) {
     Boolean(result.userNickName) &&
     Boolean(result.userSignature) &&
     Boolean(result.userTimeZone) &&
-    (result.userOrganization !== 'fbi' || Boolean(result.userPosition))
+    (result.userOrganization !== 'fbi' ||
+      (Boolean(result.userPosition) && Boolean(result.userContactValue)))
   );
 }
 
@@ -97,6 +131,9 @@ function applyOrganizationUi() {
   const isFbi = userOrganization === 'fbi';
   if (userPositionField) {
     userPositionField.hidden = !isFbi;
+  }
+  if (userContactSection) {
+    userContactSection.hidden = !isFbi;
   }
   if (quickRepliesNavItem) {
     quickRepliesNavItem.hidden = isFbi;
@@ -429,6 +466,8 @@ let savedProfile = {
   userNickName: profileFields.userNickName.value,
   userPosition: profileFields.userPosition.value,
   userSignature: profileFields.userSignature.value,
+  userContactType: 'discord',
+  userContactValue: '',
   userTimeZone: getSystemTimeZone()
 };
 
@@ -643,6 +682,8 @@ function fillProfileForm(data) {
   profileFields.userNickName.value = data.userNickName ?? '';
   profileFields.userPosition.value = data.userPosition ?? '';
   profileFields.userSignature.value = data.userSignature ?? '';
+  setSelectedContactType(data.userContactType || 'discord');
+  profileFields.userContactValue.value = data.userContactValue ?? '';
   const tz = data.userTimeZone || getSystemTimeZone();
   ensureTimeZoneOption(tz);
   profileFields.userTimeZone.value = tz;
@@ -656,6 +697,8 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       'userNickName',
       'userPosition',
       'userSignature',
+      'userContactType',
+      'userContactValue',
       'userTimeZone',
       'setupCompleted',
       'themeMode',
@@ -709,6 +752,8 @@ if (typeof chrome !== 'undefined' && chrome.storage?.local) {
         userNickName: result.userNickName ?? '',
         userPosition: result.userPosition ?? '',
         userSignature: result.userSignature ?? '',
+        userContactType: result.userContactType || 'discord',
+        userContactValue: result.userContactValue ?? '',
         userTimeZone: result.userTimeZone || getSystemTimeZone()
       };
       populateTimeZones(savedProfile.userTimeZone);
@@ -765,6 +810,8 @@ profileForm.addEventListener('submit', (event) => {
 
   if (userOrganization === 'fbi') {
     payload.userPosition = profileFields.userPosition.value.trim();
+    payload.userContactType = getSelectedContactType();
+    payload.userContactValue = profileFields.userContactValue.value.trim();
   }
 
   if (typeof chrome !== 'undefined' && chrome.storage?.local) {
