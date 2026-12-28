@@ -110,6 +110,50 @@
     }
   };
 
+  // Текущая дата и время строго по МСК (Europe/Moscow) для ФД ФБР
+  const getMskDateParts = (date = new Date()) => {
+    try {
+      const parts = new Intl.DateTimeFormat('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(date);
+
+      const getPart = (type, fallback) => parts.find((p) => p.type === type)?.value || fallback;
+      const day = getPart('day', '01');
+      const month = getPart('month', '01');
+      const year = getPart('year', String(date.getFullYear()));
+      const rawHour = getPart('hour', '00');
+      const hour = rawHour === '24' ? '00' : rawHour;
+      const minute = getPart('minute', '00');
+
+      return {
+        dateStr: `${day}.${month}.${year}`,
+        timeStr: `${hour}:${minute}`,
+        caseNumber: `${day}${month}${hour}${minute}`,
+        year
+      };
+    } catch (e) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const day = pad(date.getDate());
+      const month = pad(date.getMonth() + 1);
+      const year = String(date.getFullYear());
+      const hour = pad(date.getHours());
+      const minute = pad(date.getMinutes());
+
+      return {
+        dateStr: `${day}.${month}.${year}`,
+        timeStr: `${hour}:${minute}`,
+        caseNumber: `${day}${month}${hour}${minute}`,
+        year
+      };
+    }
+  };
+
   const parseDateParts = (dateStr) => {
     const match = String(dateStr || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/);
     if (!match) return null;
@@ -316,15 +360,156 @@ ${rulingBlock}[/FONT]
 Судебные издержки по обжалованию приговора покрываются за счет осужденных и их законных представителей.[/FONT][/CENTER]`;
   };
 
+  // Сборка заголовка и BBCode для федерального дела ФБР
+  const buildFederalCase = ({
+    agentName = '',
+    agentPosition = '',
+    assistantName = '',
+    assistantPosition = '',
+    informants = '',
+    description = '',
+    materials = [],
+    accused = [],
+    articles = [],
+    signature = '',
+    shortTitle = ''
+  } = {}) => {
+    const msk = getMskDateParts();
+    const statusText = 'OPEN';
+    const statusBb = '[COLOR=rgb(65, 168, 95)]OPEN[/COLOR]';
+
+    const agent = String(agentName || '').trim() || 'None';
+    const agentPos = String(agentPosition || '').trim();
+    const caseOpenLine = agentPos ? `${agent} [${agentPos}]` : agent;
+
+    const assistant = String(assistantName || '').trim();
+    const assistantPos = String(assistantPosition || '').trim();
+    const assistantLine = assistant
+      ? assistantPos
+        ? `${assistant} [${assistantPos}]`
+        : assistant
+      : 'None';
+
+    const informantLine = String(informants || '').trim() || 'None';
+    const descriptionBlock = String(description || '').trim() || 'None';
+
+    // Материалы дела и прикреплённые таймкоды
+    const validMaterials = (Array.isArray(materials) ? materials : [])
+      .filter((m) => m && String(m.url || '').trim());
+    const materialsLines = validMaterials.map((m, idx) => {
+      const url = String(m.url || '').trim();
+      const tcs = (Array.isArray(m.timecodes) ? m.timecodes : [])
+        .filter((tc) => tc && (String(tc.time || '').trim() || String(tc.text || '').trim()))
+        .map((tc) => `   ${String(tc.time || '').trim()} — ${String(tc.text || '').trim()}`);
+      const suffix = validMaterials.length > 1 ? `-${idx + 1}` : '';
+      const header = `[URL='${url}']www.fbi.gov/archive/${msk.caseNumber}/case-materials${suffix}.mp4[/URL]`;
+      return tcs.length ? `${header}\n${tcs.join('\n')}` : header;
+    });
+    const materialsBlock = materialsLines.length ? materialsLines.join('\n\n') : 'None';
+
+    // Обвиняемые и статьи
+        const accusedList = (Array.isArray(accused) ? accused : [])
+          .map((x) => String(x || '').trim())
+          .filter(Boolean);
+        const articlesList = (Array.isArray(articles) ? articles : [])
+          .map((x) => String(x || '').trim())
+          .filter(Boolean);
+        const accusedLines = accusedList.length
+          ? articlesList.length
+            ? accusedList.flatMap((name) => articlesList.map((article) => `${name} - ${article}`))
+            : accusedList.map((name) => `${name} - None`)
+          : ['None'];
+
+    const sig = String(signature || '').trim();
+    const titleSummary = String(shortTitle || '').trim() || articlesList[0] || 'Нарушение';
+    const title = `FBI | №${msk.caseNumber} | ${msk.year} | ${titleSummary} | ${statusText}`;
+
+    const bbcode = `[TABLE width="100%"]
+[TR]
+[td][CENTER][B]FEDERAL BUREAU OF INVESTIGATION
+ STATE TUCSON
+ DEPARTMENT OF JUSTICE
+[IMG width="74px"]https://cdn.freebiesupply.com/logos/large/2x/fbi-seal-logo-black-and-white.png[/IMG][/B][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][LEFT][B][FONT=courier new]DATE | NUMBER[/FONT][/B][/LEFT][/td]
+[td][CENTER][B][FONT=courier new]${msk.dateStr}[/FONT][/B][/CENTER][/td]
+[td][CENTER][FONT=courier new][B]${msk.caseNumber}[/B][/FONT][/CENTER][/td]
+[/TR]
+[TR]
+[td][FONT=courier new][B]TIME | ADDRES TO[/B][/FONT][/td]
+[td][CENTER][FONT=courier new][B]${msk.timeStr}[/B][/FONT][/CENTER][/td]
+[td][CENTER][B][FONT=courier new]USA. WASHINGTON, DC 20535[/FONT][/B][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][CENTER][FONT=courier new][B]STATUS
+${statusBb}[/B][/FONT][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][LEFT][FONT=courier new][B]CASE OPEN[/B][/FONT][/LEFT][/td]
+[td][CENTER][FONT=courier new][B]${caseOpenLine}[/B][/FONT][/CENTER][/td]
+[/TR]
+[TR]
+[td][LEFT][FONT=courier new][B]Assistant[/B][/FONT][/LEFT][/td]
+[td][CENTER][B][FONT=courier new]${assistantLine}[/FONT][/B][/CENTER][/td]
+[/TR]
+[TR]
+[td][LEFT][FONT=courier new][B]Informant[/B][/FONT][/LEFT][/td]
+[td][CENTER][B][FONT=courier new]${informantLine}[/FONT][/B][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][CENTER][FONT=courier new][B][COLOR=rgb(163, 143, 132)]DESCRIPTION[/COLOR]
+${descriptionBlock}[/B][/FONT]
+[/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][CENTER][FONT=courier new][B][COLOR=rgb(163, 143, 132)]CASE MATERIALS[/COLOR][/B][/FONT]
+[B][FONT=courier new]${materialsBlock}[/FONT][/B][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][CENTER][FONT=courier new][B][SIZE=7][COLOR=rgb(163, 143, 132)]ACCUSED[/COLOR][/SIZE][/B]
+[B]${accusedList.length ? accusedList.join('\n') : 'None'}[/B][/FONT][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][CENTER][FONT=courier new][B]${accusedLines.join('\n')}[/B][/FONT][/CENTER][/td]
+[/TR]
+[/TABLE]
+[TABLE width="100%"]
+[TR]
+[td][RIGHT][B][FONT=courier new]STAMP OF FIELD OFFICE:
+[IMG width="147px"]https://i.imgur.com/B9nx8Bv.png[/IMG]
+[B]Подпись:[/B] ${sig}[/FONT][/B][/RIGHT][/td]
+[/TR]
+[/TABLE]`;
+
+    return { title, bbcode };
+  };
+
   globalThis.AkrapovichTemplates = {
     RULING_CATEGORIES,
     formatRpName,
     formatRussianLongDate,
+    getMskDateParts,
     buildDescriptiveCivil,
     buildDescriptiveFederal,
     buildTakeLawsuit,
     buildRequestExplanation,
     buildScheduleHearing,
-    buildVerdict
+    buildVerdict,
+    buildFederalCase
   };
 })();

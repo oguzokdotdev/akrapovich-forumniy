@@ -147,12 +147,21 @@ textarea {
 .md-scrollbar {
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--primary, #6750a4) 32%, transparent) transparent;
+}
+
+.md-scrollbar:not(.md-textarea) {
+  border-radius: 0 !important;
 }
 
 .md-scrollbar::-webkit-scrollbar {
   width: 6px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .md-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--primary, #6750a4) 32%, transparent) transparent;
+  }
 }
 
 .md-scrollbar::-webkit-scrollbar-track {

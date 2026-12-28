@@ -70,6 +70,14 @@
   transition: none;
 }
 
+/* Отключаем mask-image, чтобы не замыливать и не резать подписи у края скролла */
+.md-scroll-fade,
+.md-scroll-fade.has-scroll-top,
+.md-scroll-fade.has-scroll-bottom {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* Левый язычок-ручка */
 .akrapovich-stick {
   width: 44px;
@@ -160,7 +168,8 @@
 
 .panel-back-btn,
 .panel-add-btn,
-.panel-update-btn {
+.panel-update-btn,
+.fd-icon-btn {
   width: 32px;
   height: 32px;
   min-width: 32px;
@@ -180,6 +189,8 @@
   text-transform: none;
   transition:
     background-color var(--md-dur-short-3) var(--md-ease-standard),
+    border-color var(--md-dur-short-3) var(--md-ease-standard),
+    color var(--md-dur-short-3) var(--md-ease-standard),
     transform var(--md-dur-short-2) var(--md-ease-standard);
 }
 
@@ -189,6 +200,8 @@
 .panel-add-btn::after,
 .panel-update-btn::before,
 .panel-update-btn::after,
+.fd-icon-btn::before,
+.fd-icon-btn::after,
 .operative-select-btn::before,
 .operative-select-btn::after,
 .operative-cat-btn::before,
@@ -234,13 +247,15 @@
 
 .panel-back-btn:active,
 .panel-add-btn:active,
-.panel-update-btn:active {
+.panel-update-btn:active,
+.fd-icon-btn:active {
   transform: scale(0.94);
 }
 
 .panel-back-btn:focus-visible,
 .panel-add-btn:focus-visible,
 .panel-update-btn:focus-visible,
+.fd-icon-btn:focus-visible,
 .lawsuit-action-card:focus-visible,
 .proceedings-tile:focus-visible,
 .operative-select-btn:focus-visible,
@@ -287,6 +302,11 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   flex: 1;
+}
+
+.panel-body:has(.fd-layout) {
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .panel-empty-state {
@@ -605,6 +625,207 @@
 
 .proceedings-tile-icon .md-icon {
   font-size: 28px;
+}
+
+/* Главная карточка ФБР в разделе «Архив Бюро» */
+.fbi-create-card {
+  flex: 1;
+  gap: 16px;
+  padding: 24px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.fbi-create-card .proceedings-tile-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--md-shape-lg-inc);
+}
+
+.fbi-create-card .proceedings-tile-icon .md-icon {
+  font-size: 36px;
+}
+
+/* Создание федерального дела */
+.fd-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.fd-panes {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.fd-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  padding: 2px 4px 2px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fd-pane--info {
+  padding-top: 8px;
+  gap: 10px;
+}
+
+.fd-pane--info .md-input {
+  height: 44px;
+  min-height: 44px;
+}
+.fd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.fd-section--grow {
+  flex: 1 1 0;
+  min-height: 70px;
+}
+
+.fd-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fd-section-label {
+  padding-left: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: var(--on-surface-variant);
+}
+
+.fd-textarea {
+  flex: 1 1 0;
+  height: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.fd-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fd-entry-row .md-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-entry-row .md-input {
+  height: 44px;
+  min-height: 44px;
+}
+
+.fd-icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--md-shape-md);
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.fd-icon-btn:hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 8%, transparent),
+    color-mix(in srgb, currentColor 8%, transparent)
+  );
+}
+
+.fd-icon-btn.has-badge {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.fd-icon-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--md-shape-full);
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fd-icon-btn--remove {
+  background-color: var(--surface-container);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 65%, transparent);
+  color: color-mix(in srgb, var(--on-surface-variant) 85%, transparent);
+}
+
+.fd-icon-btn--remove:hover {
+  background-color: color-mix(in srgb, var(--error) 14%, transparent);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
+  color: var(--error);
+  background-image: none;
+}
+
+.fd-article-select {
+  height: 44px;
+  min-height: 44px;
+}
+
+/* Подэкран таймкодов */
+.fd-timecode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 4px 2px 0;
+}
+
+.fd-timecode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fd-timecode-time {
+  width: 88px;
+  flex-shrink: 0;
+}
+
+.fd-timecode-desc {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-timecode-row .md-input {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
 }
 
 .proceedings-tile-label,
@@ -960,6 +1181,22 @@
 .md-segmented[data-selected="24"] .md-segmented-thumb,
 .md-segmented[data-selected="federal"] .md-segmented-thumb {
   transform: translateX(100%);
+}
+
+.md-segmented--triple {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.md-segmented--triple .md-segmented-thumb {
+  width: calc((100% - 6px) / 3);
+}
+
+.md-segmented--triple[data-selected="materials"] .md-segmented-thumb {
+  transform: translateX(100%);
+}
+
+.md-segmented--triple[data-selected="accused"] .md-segmented-thumb {
+  transform: translateX(200%);
 }
 
 .md-segmented-option {
