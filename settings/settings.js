@@ -65,6 +65,7 @@ const updateStatusTitle = document.getElementById('updateStatusTitle');
 const updateStatusDesc = document.getElementById('updateStatusDesc');
 const checkUpdateButton = document.getElementById('checkUpdateButton');
 const downloadUpdateLink = document.getElementById('downloadUpdateLink');
+const rerunSetupButton = document.getElementById('rerunSetupButton');
 
 // Разработчикам
 const devAllowSettingsInput = document.getElementById('devAllowSettings');
@@ -405,6 +406,10 @@ async function checkForUpdates() {
 }
 
 checkUpdateButton?.addEventListener('click', checkForUpdates);
+
+rerunSetupButton?.addEventListener('click', () => {
+  window.location.href = SETUP_PAGE_URL;
+});
 
 function getSystemTimeZone() {
   try {
