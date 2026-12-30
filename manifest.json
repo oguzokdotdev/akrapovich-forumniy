@@ -21,6 +21,8 @@
             ],
             "js": [
                 "helper/templates.js",
+                "helper/modules/court.js",
+                "helper/modules/fbi.js",
                 "helper/helper.js"
             ],
             "run_at": "document_idle"
