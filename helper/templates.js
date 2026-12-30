@@ -541,6 +541,37 @@ ${contactLine}
     return { title, bbcode };
   };
 
+  const buildIssueRuling = ({
+    rulingNumber = '',
+    appealNumber = '',
+    establishedText = '',
+    determinedText = '',
+    userNickName = ''
+  }) => {
+    const nick = userNickName || 'Nick_Name';
+    const rNum = String(rulingNumber || '').trim();
+    const aNum = String(appealNumber || '').trim();
+    const establishedBlock = String(establishedText || '').trim();
+    const determinedBlock = String(determinedText || '').trim() || '1.\n2.\n3.';
+
+    return `${HEADER}
+[RIGHT][FONT=courier new]Судейская коллегия штата Tucson
+Судья ${nick}[/FONT][/RIGHT]
+[CENTER]
+[FONT=courier new]Я, судья штата Tucson, руководствуясь принципами справедливости, а также законами штата Tucson, выношу определение №${rNum} по ходатайству/жалобе/уведомлению №${aNum}.
+
+У С Т А Н О В И Л:
+${establishedBlock ? `\n${establishedBlock}\n` : '\n'}
+Исходя из вышеизложенного, а так же руководствуясь статьей 31 Конституции штата Tucson,
+
+[FONT=courier new]О П Р Е Д Е Л Я Ю:
+
+${determinedBlock}[/FONT]
+
+Определение вступает в законную силу с момента его вынесения.
+Определение подлежит обжалованию в [URL='https://forum.arizona-rp.com/forums/625/'][COLOR=rgb(247, 218, 100)]Кабинете Апелляции[/COLOR][/URL] в течение 5 рабочих дней.[/FONT][/CENTER]`;
+  };
+
   globalThis.AkrapovichTemplates = {
     RULING_CATEGORIES,
     formatRpName,
@@ -552,6 +583,7 @@ ${contactLine}
     buildRequestExplanation,
     buildScheduleHearing,
     buildVerdict,
+    buildIssueRuling,
     buildFederalCase,
     buildTransferFederalCase
   };

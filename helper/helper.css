@@ -852,6 +852,14 @@
   font-size: 24px;
 }
 
+.proceedings-grid--with-wide {
+  grid-template-rows: 1fr auto;
+}
+
+.proceedings-grid--with-wide .lawsuit-action-card {
+  grid-column: 1 / -1;
+}
+
 .org-item-btn {
   padding: 12px;
   border-radius: var(--md-shape-lg);
@@ -926,6 +934,16 @@
 
 .akra-textarea:focus {
   background-color: var(--surface-container-low);
+}
+
+/* Форма вынесения определения */
+.ruling-form {
+  gap: 10px;
+}
+
+.ruling-form .md-input {
+  height: 44px;
+  min-height: 44px;
 }
 
 /* Резолютивная часть */

@@ -9,7 +9,8 @@
 
   const proceedingsActions = [
     { id: 'request_explanation', label: 'Запросить пояснения', icon: 'photo_camera' },
-    { id: 'schedule_hearing', label: 'Назначить судебное заседание', icon: 'groups' }
+    { id: 'issue_ruling', label: 'Вынести определение', icon: 'balance' },
+    { id: 'schedule_hearing', label: 'Назначить судебное заседание', icon: 'groups', wide: true }
   ];
 
   const verdictActions = [
@@ -122,6 +123,10 @@
   let draftEstablishedText = '';
   let draftRulingItems = ['', '', ''];
   let activeRulingPickerIndex = null;
+  let draftRulingNumber = '';
+  let draftRulingAppealNumber = '';
+  let draftRulingEstablished = '';
+  let draftRulingDetermined = '';
 
   const reset = () => {
     activeLawsuitAction = null;
@@ -135,6 +140,10 @@
     draftEstablishedText = '';
     draftRulingItems = ['', '', ''];
     activeRulingPickerIndex = null;
+    draftRulingNumber = '';
+    draftRulingAppealNumber = '';
+    draftRulingEstablished = '';
+    draftRulingDetermined = '';
   };
 
   const isDevLawsuitThread = (ctx) => {
@@ -733,6 +742,100 @@
     ctx.animatePanelBody();
   };
 
+  const renderIssueRulingForm = (ctx) => {
+    ctx.addBtn.hidden = true;
+    isSelectingOrganization = false;
+    selectedOrgSphere = null;
+    ctx.backBtn.hidden = false;
+    ctx.titleEl.textContent = 'Вынести определение';
+
+    const { escapeAttr } = ctx.utils;
+
+    ctx.panelBody.innerHTML = `
+      <form class="akra-form ruling-form" id="issueRulingForm" autocomplete="off">
+        <div class="md-field-row">
+          <div class="md-field md-field--floating">
+            <input
+              type="text"
+              class="md-input"
+              id="rulingNumber"
+              name="rulingNumber"
+              placeholder=" "
+              value="${escapeAttr(draftRulingNumber)}"
+            >
+            <label class="md-field-label" for="rulingNumber">Номер определения</label>
+          </div>
+          <div class="md-field md-field--floating">
+            <input
+              type="text"
+              class="md-input"
+              id="rulingAppealNumber"
+              name="appealNumber"
+              placeholder=" "
+              value="${escapeAttr(draftRulingAppealNumber)}"
+            >
+            <label class="md-field-label" for="rulingAppealNumber">Номер обращения</label>
+          </div>
+        </div>
+
+        <textarea
+          class="md-textarea akra-textarea fd-textarea md-scrollbar"
+          id="rulingEstablished"
+          name="establishedText"
+          placeholder="Установил..."
+          spellcheck="true"
+        >${escapeAttr(draftRulingEstablished)}</textarea>
+
+        <textarea
+          class="md-textarea akra-textarea fd-textarea md-scrollbar"
+          id="rulingDetermined"
+          name="determinedText"
+          placeholder="Определил..."
+          spellcheck="true"
+        >${escapeAttr(draftRulingDetermined)}</textarea>
+
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="rulingSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </form>
+    `;
+
+    const form = ctx.panelBody.querySelector('#issueRulingForm');
+    const submitBtn = form.querySelector('#rulingSubmitBtn');
+
+    form.rulingNumber.addEventListener('input', () => {
+      draftRulingNumber = form.rulingNumber.value;
+    });
+    form.appealNumber.addEventListener('input', () => {
+      draftRulingAppealNumber = form.appealNumber.value;
+    });
+    form.establishedText.addEventListener('input', () => {
+      draftRulingEstablished = form.establishedText.value;
+    });
+    form.determinedText.addEventListener('input', () => {
+      draftRulingDetermined = form.determinedText.value;
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      ctx.editor.handleTemplateSubmit(submitBtn, () => {
+        const templates = globalThis.AkrapovichTemplates;
+        if (!templates?.buildIssueRuling) return null;
+
+        return templates.buildIssueRuling({
+          rulingNumber: form.rulingNumber.value.trim(),
+          appealNumber: form.appealNumber.value.trim(),
+          establishedText: form.establishedText.value,
+          determinedText: form.determinedText.value,
+          userNickName: ctx.user.nickName
+        });
+      });
+    });
+
+    ctx.animatePanelBody();
+  };
+
   const renderDescriptiveScreen = (ctx) => {
     ctx.addBtn.hidden = true;
     activeRulingPickerIndex = null;
@@ -1073,23 +1176,33 @@
     ctx.titleEl.textContent = 'Судопроизводство';
 
     ctx.panelBody.innerHTML = `
-      <div class="proceedings-grid">
+      <div class="proceedings-grid proceedings-grid--with-wide">
         ${proceedingsActions
-          .map(
-            (action) => `
-              <button type="button" class="proceedings-tile" data-proceeding="${action.id}">
-                <span class="proceedings-tile-icon" aria-hidden="true">
-                  <i class="md-icon">${action.icon}</i>
-                </span>
-                <span class="proceedings-tile-label">${action.label}</span>
-              </button>
-            `
+          .map((action) =>
+            action.wide
+              ? `
+                <button type="button" class="lawsuit-action-card" data-proceeding="${action.id}">
+                  <span class="lawsuit-action-icon" aria-hidden="true">
+                    <i class="md-icon">${action.icon}</i>
+                  </span>
+                  <span class="lawsuit-action-label">${action.label}</span>
+                  <i class="md-icon md-icon--md lawsuit-action-chevron" aria-hidden="true">chevron_right</i>
+                </button>
+              `
+              : `
+                <button type="button" class="proceedings-tile" data-proceeding="${action.id}">
+                  <span class="proceedings-tile-icon" aria-hidden="true">
+                    <i class="md-icon">${action.icon}</i>
+                  </span>
+                  <span class="proceedings-tile-label">${action.label}</span>
+                </button>
+              `
           )
           .join('')}
       </div>
     `;
 
-    ctx.panelBody.querySelectorAll('.proceedings-tile').forEach((btn) => {
+    ctx.panelBody.querySelectorAll('[data-proceeding]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const subAction = proceedingsActions.find((item) => item.id === btn.dataset.proceeding);
         if (!subAction) return;
@@ -1100,6 +1213,11 @@
         if (subAction.id === 'request_explanation') {
           draftDefendantName = lawsuitParticipants.defendant;
           renderRequestExplanationForm(ctx);
+          return;
+        }
+
+        if (subAction.id === 'issue_ruling') {
+          renderIssueRulingForm(ctx);
           return;
         }
 
@@ -1145,6 +1263,10 @@
           } else {
             renderRequestExplanationForm(ctx);
           }
+          return;
+        }
+        if (activeProceedingAction.id === 'issue_ruling') {
+          renderIssueRulingForm(ctx);
           return;
         }
         if (activeProceedingAction.id === 'schedule_hearing') {
