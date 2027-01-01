@@ -9,6 +9,43 @@
   const isFdPostThreadPage = () => /\/forums\/1532\/post-thread\/?$/i.test(window.location.pathname);
   const isTransferFdPostThreadPage = () => /\/forums\/3395\/post-thread\/?$/i.test(window.location.pathname);
 
+  const getCleanThreadTitle = () => {
+    const h1 = document.querySelector('h1.p-title-value');
+    if (!h1) return document.title;
+
+    const clone = h1.cloneNode(true);
+    clone.querySelectorAll('.label, .labelLink').forEach((el) => el.remove());
+    return clone.textContent.trim();
+  };
+
+  const extractFdNumber = () => {
+    const title = getCleanThreadTitle();
+    const match = title.match(/№\s*([0-9A-Za-zА-Яа-я_-]+)/);
+    return match ? match[1] : '';
+  };
+
+  const isOwnFederalCaseThread = () => {
+    const html = document.documentElement;
+    const isFdThread =
+      html.dataset.template === 'thread_view' &&
+      html.dataset.containerKey === 'node-1532' &&
+      /^\/threads\//i.test(window.location.pathname);
+    if (!isFdThread) return false;
+
+    const isPinnedGuide = /руководство\s+по\s+федеральным\s+делам/i.test(getCleanThreadTitle());
+    if (isPinnedGuide) return false;
+
+    const firstPost = document.querySelector('.message--post');
+    const canEditFirstPost = Boolean(
+      firstPost?.querySelector('a.actionBar-action--edit[href*="/posts/"][href$="/edit"]')
+    );
+    const canEditThread = Boolean(
+      document.querySelector('a.menu-linkRow[href*="/threads/"][href$="/edit"]')
+    );
+
+    return canEditFirstPost && canEditThread;
+  };
+
 const fdArticleCategories = [
     {
     id: 'criminal',
@@ -1259,6 +1296,41 @@ const fdArticleCategories = [
     },
 
     render(ctx) {
+      if (isOwnFederalCaseThread()) {
+        isCreatingFederalCase = false;
+        isTransferringFederalCase = false;
+        activeFederalCaseTab = 'info';
+        activeFdSubScreen = null;
+        ctx.addBtn.hidden = true;
+        ctx.backBtn.hidden = true;
+
+        const fdNumber = extractFdNumber();
+        ctx.titleEl.textContent = fdNumber
+          ? `Федеральное дело №${fdNumber}`
+          : 'Федеральное дело';
+
+        ctx.panelBody.innerHTML = `
+          <div class="proceedings-grid">
+            <button type="button" class="proceedings-tile" id="fdTransferToCourtBtn">
+              <span class="proceedings-tile-icon" aria-hidden="true">
+                <i class="md-icon">send</i>
+              </span>
+              <span class="proceedings-tile-label">Передать в суд</span>
+            </button>
+
+            <button type="button" class="proceedings-tile" id="fdChangeStatusBtn">
+              <span class="proceedings-tile-icon" aria-hidden="true">
+                <i class="md-icon">swap_horiz</i>
+              </span>
+              <span class="proceedings-tile-label">Изменить статус</span>
+            </button>
+          </div>
+        `;
+
+        ctx.animatePanelBody();
+        return;
+      }
+
       const isBureauArchiveSection = window.location.pathname.includes('/forums/1532');
       const isLawsuitsSection = window.location.pathname.includes('/forums/3395');
 
