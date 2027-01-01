@@ -1256,6 +1256,45 @@ const fdArticleCategories = [
     ctx.animatePanelBody();
   };
 
+  const renderOwnFederalCaseMenu = (ctx) => {
+    isCreatingFederalCase = false;
+    isTransferringFederalCase = false;
+    activeFederalCaseTab = 'info';
+    activeFdSubScreen = null;
+    ctx.addBtn.hidden = true;
+    ctx.backBtn.hidden = true;
+
+    const fdNumber = extractFdNumber();
+    ctx.titleEl.textContent = fdNumber
+      ? `Федеральное дело №${fdNumber}`
+      : 'Федеральное дело';
+
+    ctx.panelBody.innerHTML = `
+      <div class="proceedings-grid">
+        <button type="button" class="proceedings-tile" id="fdTransferToCourtBtn">
+          <span class="proceedings-tile-icon" aria-hidden="true">
+            <i class="md-icon">send</i>
+          </span>
+          <span class="proceedings-tile-label">Передать в суд</span>
+        </button>
+
+        <button type="button" class="proceedings-tile" id="fdChangeStatusBtn">
+          <span class="proceedings-tile-icon" aria-hidden="true">
+            <i class="md-icon">swap_horiz</i>
+          </span>
+          <span class="proceedings-tile-label">Изменить статус</span>
+        </button>
+      </div>
+    `;
+
+    ctx.panelBody.querySelector('#fdTransferToCourtBtn').addEventListener('click', () => {
+      transferFdDraft.caseUrl = `${window.location.origin}${window.location.pathname}`;
+      renderTransferFederalCaseForm(ctx);
+    });
+
+    ctx.animatePanelBody();
+  };
+
   modules.fbi = {
     storageKeys: [FD_PENDING_STORAGE_KEY, TRANSFER_FD_PENDING_STORAGE_KEY],
 
@@ -1297,37 +1336,11 @@ const fdArticleCategories = [
 
     render(ctx) {
       if (isOwnFederalCaseThread()) {
-        isCreatingFederalCase = false;
-        isTransferringFederalCase = false;
-        activeFederalCaseTab = 'info';
-        activeFdSubScreen = null;
-        ctx.addBtn.hidden = true;
-        ctx.backBtn.hidden = true;
-
-        const fdNumber = extractFdNumber();
-        ctx.titleEl.textContent = fdNumber
-          ? `Федеральное дело №${fdNumber}`
-          : 'Федеральное дело';
-
-        ctx.panelBody.innerHTML = `
-          <div class="proceedings-grid">
-            <button type="button" class="proceedings-tile" id="fdTransferToCourtBtn">
-              <span class="proceedings-tile-icon" aria-hidden="true">
-                <i class="md-icon">send</i>
-              </span>
-              <span class="proceedings-tile-label">Передать в суд</span>
-            </button>
-
-            <button type="button" class="proceedings-tile" id="fdChangeStatusBtn">
-              <span class="proceedings-tile-icon" aria-hidden="true">
-                <i class="md-icon">swap_horiz</i>
-              </span>
-              <span class="proceedings-tile-label">Изменить статус</span>
-            </button>
-          </div>
-        `;
-
-        ctx.animatePanelBody();
+        if (isTransferringFederalCase) {
+          renderTransferFederalCaseForm(ctx);
+        } else {
+          renderOwnFederalCaseMenu(ctx);
+        }
         return;
       }
 
@@ -1387,7 +1400,11 @@ const fdArticleCategories = [
         return true;
       }
       if (isTransferringFederalCase) {
-        renderLawsuitsFbiMenu(ctx);
+        if (isOwnFederalCaseThread()) {
+          renderOwnFederalCaseMenu(ctx);
+        } else {
+          renderLawsuitsFbiMenu(ctx);
+        }
         return true;
       }
       return false;
