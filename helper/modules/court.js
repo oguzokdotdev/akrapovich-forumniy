@@ -127,6 +127,13 @@
   let draftRulingAppealNumber = '';
   let draftRulingEstablished = '';
   let draftRulingDetermined = '';
+  let weeklyReportDate = '';
+  let weeklyReportItems = [{ taskId: '', title: '', customTitle: '', proof: '' }];
+  let activeReportItemIndex = null;
+  let isPickingReportTask = false;
+
+  const isWeeklyReportThread = () =>
+    /^\/threads\/11479205(?:\/|$)/i.test(window.location.pathname);
 
   const reset = () => {
     activeLawsuitAction = null;
@@ -144,6 +151,8 @@
     draftRulingAppealNumber = '';
     draftRulingEstablished = '';
     draftRulingDetermined = '';
+    activeReportItemIndex = null;
+    isPickingReportTask = false;
   };
 
   const isDevLawsuitThread = (ctx) => {
@@ -1320,12 +1329,312 @@
     ctx.animatePanelBody();
   };
 
+  const getWeeklyReportItemTitle = (item) => {
+    if (!item) return '';
+    if (item.taskId === 'custom') return String(item.customTitle || '').trim();
+    return String(item.title || '').trim();
+  };
+
+  const countProofLines = (proof) =>
+    String(proof || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean).length;
+
+  const renderWeeklyReportTaskPicker = (ctx, rowIndex) => {
+    const tasks = globalThis.AkrapovichTemplates?.WEEKLY_REPORT_TASKS || [];
+    const currentItem = weeklyReportItems[rowIndex];
+    const { escapeAttr } = ctx.utils;
+
+    activeReportItemIndex = rowIndex;
+    isPickingReportTask = true;
+    ctx.addBtn.hidden = true;
+    ctx.backBtn.hidden = false;
+    ctx.titleEl.textContent = `Задание — пункт №${rowIndex + 1}`;
+
+    ctx.panelBody.innerHTML = `
+      <div class="operative-picker md-scrollbar" id="reportTaskPicker">
+        <div class="operative-cat-group is-open">
+          <div class="operative-cat-items">
+            ${tasks
+              .map((task) => {
+                const isSelected = currentItem?.taskId === task.id;
+                return `
+                  <button
+                    type="button"
+                    class="operative-item-btn report-task-btn ${isSelected ? 'is-selected' : ''}"
+                    data-task-id="${escapeAttr(task.id)}"
+                  >
+                    <span class="report-task-label">${escapeAttr(task.label)}</span>
+                    <span class="report-task-points">${escapeAttr(task.points)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+            <button
+              type="button"
+              class="operative-item-btn report-task-btn ${currentItem?.taskId === 'custom' ? 'is-selected' : ''}"
+              data-task-id="custom"
+            >
+              <span class="report-task-label">Свой пункт</span>
+              <span class="report-task-points">вручную</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const picker = ctx.panelBody.querySelector('#reportTaskPicker');
+    ctx.bindScrollFade(picker);
+
+    picker.querySelectorAll('[data-task-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const taskId = btn.dataset.taskId;
+        const item = weeklyReportItems[rowIndex];
+        if (!item) return;
+
+        if (taskId === 'custom') {
+          item.taskId = 'custom';
+          item.title = '';
+        } else {
+          const found = tasks.find((t) => t.id === taskId);
+          if (!found) return;
+          item.taskId = found.id;
+          item.title = found.label;
+          item.customTitle = '';
+        }
+
+        isPickingReportTask = false;
+        renderWeeklyReportItemScreen(ctx, rowIndex);
+      });
+    });
+
+    ctx.animatePanelBody();
+  };
+
+  const renderWeeklyReportItemScreen = (ctx, rowIndex) => {
+    const item = weeklyReportItems[rowIndex];
+    if (!item) {
+      activeReportItemIndex = null;
+      isPickingReportTask = false;
+      renderWeeklyReportScreen(ctx);
+      return;
+    }
+
+    const { escapeAttr } = ctx.utils;
+    const isCustom = item.taskId === 'custom';
+    const selectedLabel = isCustom
+      ? 'Свой пункт'
+      : item.title || 'Выберите задание...';
+
+    activeReportItemIndex = rowIndex;
+    isPickingReportTask = false;
+    ctx.addBtn.hidden = true;
+    ctx.backBtn.hidden = false;
+    ctx.titleEl.textContent = `Пункт №${rowIndex + 1}`;
+
+    ctx.panelBody.innerHTML = `
+      <div class="akra-form ruling-form">
+        <button
+          type="button"
+          class="operative-select-btn report-item-select ${item.taskId ? '' : 'is-placeholder'}"
+          id="reportSelectTaskBtn"
+          title="${escapeAttr(selectedLabel)}"
+        >
+          <span class="operative-select-text">${escapeAttr(selectedLabel)}</span>
+          <i class="md-icon md-icon--xs" aria-hidden="true">expand_more</i>
+        </button>
+
+        ${
+          isCustom
+            ? `
+              <div class="md-field md-field--floating">
+                <input
+                  type="text"
+                  class="md-input"
+                  id="reportCustomTitle"
+                  placeholder=" "
+                  value="${escapeAttr(item.customTitle)}"
+                >
+                <label class="md-field-label" for="reportCustomTitle">Название пункта</label>
+              </div>
+            `
+            : ''
+        }
+
+        <textarea
+          class="md-textarea akra-textarea md-scrollbar"
+          id="reportItemProof"
+          placeholder="Ссылки или описание доказательств (можно по одной на строку)..."
+          spellcheck="true"
+        >${escapeAttr(item.proof)}</textarea>
+      </div>
+    `;
+
+    ctx.panelBody.querySelector('#reportSelectTaskBtn').addEventListener('click', () => {
+      renderWeeklyReportTaskPicker(ctx, rowIndex);
+    });
+
+    const customInput = ctx.panelBody.querySelector('#reportCustomTitle');
+    if (customInput) {
+      customInput.addEventListener('input', () => {
+        item.customTitle = customInput.value;
+      });
+    }
+
+    const proofInput = ctx.panelBody.querySelector('#reportItemProof');
+    proofInput.addEventListener('input', () => {
+      item.proof = proofInput.value;
+    });
+
+    ctx.animatePanelBody();
+  };
+
+  const renderWeeklyReportScreen = (ctx, scrollToBottom = false) => {
+    const { escapeAttr } = ctx.utils;
+    if (!weeklyReportDate) {
+      weeklyReportDate =
+        globalThis.AkrapovichTemplates?.getCurrentWeekRange?.(ctx.user.timeZone) || '';
+    }
+    if (!Array.isArray(weeklyReportItems) || weeklyReportItems.length === 0) {
+      weeklyReportItems = [{ taskId: '', title: '', customTitle: '', proof: '' }];
+    }
+
+    activeReportItemIndex = null;
+    isPickingReportTask = false;
+    ctx.backBtn.hidden = true;
+    ctx.addBtn.hidden = false;
+    ctx.addBtn.title = 'Добавить пункт';
+    ctx.addBtn.setAttribute('aria-label', 'Добавить пункт');
+    ctx.titleEl.textContent = 'Еженедельный отчёт';
+
+    ctx.panelBody.innerHTML = `
+      <form class="akra-form report-form" id="weeklyReportForm" autocomplete="off">
+        <div class="md-field md-field--floating">
+          <input
+            type="text"
+            class="md-input"
+            id="weeklyReportDate"
+            name="reportDate"
+            placeholder=" "
+            value="${escapeAttr(weeklyReportDate)}"
+          >
+          <label class="md-field-label" for="weeklyReportDate">Дата проделанной работы</label>
+        </div>
+
+        <div class="operative-list md-scrollbar" id="weeklyReportList">
+          ${weeklyReportItems
+            .map((item, idx) => {
+              const title = getWeeklyReportItemTitle(item);
+              const hasTitle = Boolean(title);
+              const display = hasTitle ? title : 'Выберите задание...';
+
+              return `
+                <div class="operative-row">
+                  <div class="claim-index">${idx + 1}</div>
+                  <button
+                    type="button"
+                    class="operative-select-btn report-row-btn ${hasTitle ? '' : 'is-placeholder'}"
+                    data-report-open="${idx}"
+                    title="${escapeAttr(display)}"
+                  >
+                    <span class="report-row-title">${escapeAttr(display)}</span>
+                    <i class="md-icon md-icon--xs" aria-hidden="true">chevron_right</i>
+                  </button>
+                  <button
+                    type="button"
+                    class="operative-remove-btn"
+                    data-report-remove="${idx}"
+                    title="${weeklyReportItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
+                    aria-label="${weeklyReportItems.length > 1 ? 'Удалить пункт' : 'Очистить пункт'}"
+                  >
+                    <i class="md-icon md-icon--xs" aria-hidden="true">close</i>
+                  </button>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+
+        <button type="submit" class="md-btn md-btn--filled md-btn--block akra-submit-btn" id="weeklyReportSubmitBtn">
+          <i class="md-icon md-icon--xs" aria-hidden="true">content_paste_go</i>
+          <span>Вставить в ответ</span>
+        </button>
+      </form>
+    `;
+
+    const form = ctx.panelBody.querySelector('#weeklyReportForm');
+    const dateInput = form.querySelector('#weeklyReportDate');
+    const list = form.querySelector('#weeklyReportList');
+    const submitBtn = form.querySelector('#weeklyReportSubmitBtn');
+
+    ctx.bindScrollFade(list);
+
+    dateInput.addEventListener('input', () => {
+      weeklyReportDate = dateInput.value;
+    });
+
+    list.querySelectorAll('[data-report-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderWeeklyReportItemScreen(ctx, Number(btn.dataset.reportOpen));
+      });
+    });
+
+    list.querySelectorAll('[data-report-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.reportRemove);
+        if (weeklyReportItems.length > 1) {
+          weeklyReportItems.splice(idx, 1);
+        } else {
+          weeklyReportItems[0] = { taskId: '', title: '', customTitle: '', proof: '' };
+        }
+        renderWeeklyReportScreen(ctx);
+      });
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      weeklyReportDate = dateInput.value;
+
+      ctx.editor.handleTemplateSubmit(submitBtn, () => {
+        const templates = globalThis.AkrapovichTemplates;
+        if (!templates?.buildWeeklyReport) return null;
+
+        return templates.buildWeeklyReport({
+          userNickName: ctx.user.nickName,
+          period: weeklyReportDate,
+          items: weeklyReportItems
+        });
+      });
+    });
+
+    if (scrollToBottom) {
+      list.scrollTop = list.scrollHeight;
+      ctx.updateScrollFade(list);
+    } else {
+      ctx.animatePanelBody();
+    }
+  };
+
   modules.judge = {
     storageKeys: [],
 
     reset,
 
     render(ctx) {
+      if (isWeeklyReportThread()) {
+        if (activeReportItemIndex !== null) {
+          if (isPickingReportTask) {
+            renderWeeklyReportTaskPicker(ctx, activeReportItemIndex);
+          } else {
+            renderWeeklyReportItemScreen(ctx, activeReportItemIndex);
+          }
+        } else {
+          renderWeeklyReportScreen(ctx);
+        }
+        return;
+      }
+
       const isLawsuitsSection = window.location.pathname.includes('/forums/3395');
       const isJudgeLawsuitThread =
         window.location.pathname.includes('/threads/') &&
@@ -1377,6 +1686,16 @@
     },
 
     handleBack(ctx) {
+      if (isPickingReportTask && activeReportItemIndex !== null) {
+        isPickingReportTask = false;
+        renderWeeklyReportItemScreen(ctx, activeReportItemIndex);
+        return true;
+      }
+      if (activeReportItemIndex !== null) {
+        activeReportItemIndex = null;
+        renderWeeklyReportScreen(ctx);
+        return true;
+      }
       if (selectedOrgSphere) {
         renderOrganizationPicker(ctx);
         return true;
@@ -1405,6 +1724,11 @@
     },
 
     handleAdd(ctx) {
+      if (isWeeklyReportThread() && activeReportItemIndex === null && !isPickingReportTask) {
+        weeklyReportItems.push({ taskId: '', title: '', customTitle: '', proof: '' });
+        renderWeeklyReportScreen(ctx, true);
+        return;
+      }
       if (activeVerdictAction?.id !== 'operative' || activeRulingPickerIndex !== null) return;
       draftRulingItems.push('');
       renderOperativeScreen(ctx, true);

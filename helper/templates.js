@@ -83,6 +83,25 @@
     }
   ];
 
+  const WEEKLY_REPORT_TASKS = [
+    { id: 'close_lawsuit', label: 'Закрытие 1 искового заявления', points: '2 балла' },
+    { id: 'execute_warrant', label: 'Исполнение ордера на арест', points: '5 баллов' },
+    { id: 'court_ss', label: 'Создание Скриншот-Ситуации на тему суда', points: '10 баллов' },
+    { id: 'hearing_ingame', label: 'Проведение судебного заседания в игре', points: '5 баллов' },
+    {
+      id: 'hearing_discord',
+      label: 'Проведение судебного заседания в конференции дискорд',
+      points: '30 баллов'
+    },
+    { id: 'admin_meeting', label: 'Участие на собрании от следящей администрации', points: '7 баллов' },
+    { id: 'grp', label: 'Участие/проведение ГРП', points: '10 баллов' },
+    {
+      id: 'close_leadership',
+      label: 'Закрытие 1 искового заявления на руководство',
+      points: '5 баллов'
+    }
+  ];
+
   const formatRpName = (raw) =>
     String(raw || '')
       .replace(/_/g, ' ')
@@ -572,11 +591,87 @@ ${determinedBlock}[/FONT]
 Определение подлежит обжалованию в [URL='https://forum.arizona-rp.com/forums/625/'][COLOR=rgb(247, 218, 100)]Кабинете Апелляции[/COLOR][/URL] в течение 5 рабочих дней.[/FONT][/CENTER]`;
   };
 
+  const getCurrentWeekRange = (timeZone) => {
+    const today = getCurrentDateParts(timeZone);
+    const utcDate = new Date(Date.UTC(today.year, today.month - 1, today.day));
+    const dayOfWeek = utcDate.getUTCDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+    const monday = new Date(utcDate.getTime() + diffToMonday * 86400000);
+    const sunday = new Date(monday.getTime() + 6 * 86400000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmt = (d) =>
+      `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+
+    return `${fmt(monday)} - ${fmt(sunday)}`;
+  };
+
+  const toLowerRoman = (num) => {
+    const map = [
+      [1000, 'm'],
+      [900, 'cm'],
+      [500, 'd'],
+      [400, 'cd'],
+      [100, 'c'],
+      [90, 'xc'],
+      [50, 'l'],
+      [40, 'xl'],
+      [10, 'x'],
+      [9, 'ix'],
+      [5, 'v'],
+      [4, 'iv'],
+      [1, 'i']
+    ];
+    let remaining = Math.max(1, Math.floor(num));
+    let out = '';
+    for (const [value, symbol] of map) {
+      while (remaining >= value) {
+        out += symbol;
+        remaining -= value;
+      }
+    }
+    return out;
+  };
+
+  const buildWeeklyReport = ({ userNickName = '', period = '', items = [] } = {}) => {
+    const nick = String(userNickName || '').trim() || 'Nick_Name';
+    const workPeriod = String(period || '').trim() || getCurrentWeekRange();
+
+    const validItems = (Array.isArray(items) ? items : [])
+      .map((item) => {
+        const title =
+          item?.taskId === 'custom'
+            ? String(item?.customTitle || '').trim()
+            : String(item?.title || '').trim();
+        const proof = String(item?.proof || '').trim();
+        return { title, proof };
+      })
+      .filter((item) => item.title || item.proof);
+
+    const workBlock =
+      validItems.length > 0
+        ? validItems
+            .map((item, idx) => {
+              const header = (item.title || 'Выполненная работа').replace(/"/g, "'");
+              const roman = toLowerRoman(idx + 1);
+              return `[SPOILER="${roman}. ${header}"]\n${item.proof}[/SPOILER]`;
+            })
+            .join('\n')
+        : 'i.';
+
+    return `[CENTER][FONT=courier new]1. Ваш игровой никнейм: ${nick}
+2. Дата проделанной работы: ${workPeriod}
+3. Доказательства проделанной работы (по пунктам):
+${workBlock}[/FONT][/CENTER]`;
+  };
+
   globalThis.AkrapovichTemplates = {
     RULING_CATEGORIES,
+    WEEKLY_REPORT_TASKS,
     formatRpName,
     formatRussianLongDate,
     getMskDateParts,
+    getCurrentWeekRange,
     buildDescriptiveCivil,
     buildDescriptiveFederal,
     buildTakeLawsuit,
@@ -584,6 +679,7 @@ ${determinedBlock}[/FONT]
     buildScheduleHearing,
     buildVerdict,
     buildIssueRuling,
+    buildWeeklyReport,
     buildFederalCase,
     buildTransferFederalCase
   };
