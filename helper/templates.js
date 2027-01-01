@@ -429,7 +429,7 @@ ${rulingBlock}[/FONT]
 [td][CENTER][B]FEDERAL BUREAU OF INVESTIGATION
  STATE TUCSON
  DEPARTMENT OF JUSTICE
-[IMG width="74px"]https://cdn.freebiesupply.com/logos/large/2x/fbi-seal-logo-black-and-white.png[/IMG][/B][/CENTER][/td]
+[IMG width="74px"]https://cdn.jsdelivr.net/gh/oguzokdotdev/akrapovich-forumniy@d878155ff34adf80f186a72adc1a145d6d1f7b35/assets/akra-fbi.png[/IMG][/B][/CENTER][/td]
 [/TR]
 [/TABLE]
 [TABLE width="100%"]
@@ -491,7 +491,7 @@ ${descriptionBlock}[/B][/FONT]
 [TABLE width="100%"]
 [TR]
 [td][RIGHT][B][FONT=courier new]STAMP OF FIELD OFFICE:
-[IMG width="147px"]https://i.imgur.com/B9nx8Bv.png[/IMG]
+[IMG width="147px"]https://cdn.jsdelivr.net/gh/oguzokdotdev/akrapovich-forumniy@d878155ff34adf80f186a72adc1a145d6d1f7b35/assets/akra-stamp.png[/IMG]
 [B]Подпись:[/B] ${sig}[/FONT][/B][/RIGHT][/td]
 [/TR]
 [/TABLE]`;
