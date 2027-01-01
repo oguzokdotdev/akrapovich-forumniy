@@ -1636,11 +1636,12 @@
       }
 
       const isLawsuitsSection = window.location.pathname.includes('/forums/3395');
+      const isServiceCourtThread = /^court\s*\|\|/i.test(getCleanThreadTitle());
       const isJudgeLawsuitThread =
         window.location.pathname.includes('/threads/') &&
         Boolean(document.querySelector('[name^="gazar_judge_"]'));
 
-      if (isJudgeLawsuitThread || isDevLawsuitThread(ctx)) {
+      if ((isJudgeLawsuitThread || isDevLawsuitThread(ctx)) && !isServiceCourtThread) {
         lawsuitParticipants = extractLawsuitParticipants(ctx);
         if (activeLawsuitAction) {
           renderLawsuitSubScreen(ctx, activeLawsuitAction);
