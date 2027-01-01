@@ -1,6 +1,6 @@
 (() => {
-  const HEADER = `[CENTER][FONT=courier new][IMG width="274px"]https://i.imgur.com/y77Cwct.png[/IMG]
-[IMG]https://i.imgur.com/03s50C0.png[/IMG][/FONT][/CENTER]`;
+  const HEADER = `[CENTER][FONT=courier new][IMG width="274px"]https://cdn.jsdelivr.net/gh/oguzokdotdev/akrapovich-forumniy@b7bab65d4d469561d02d12a5195fe34be645d641/assets/akra-emblem.png[/IMG]
+[IMG]https://cdn.jsdelivr.net/gh/oguzokdotdev/akrapovich-forumniy@b7bab65d4d469561d02d12a5195fe34be645d641/assets/akra-divider.png[/IMG][/FONT][/CENTER]`;
 
   const MONTHS_GENITIVE = [
     'января',
